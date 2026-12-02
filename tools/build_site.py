@@ -429,7 +429,7 @@ def main(out):
   </section>""" if s["rows"] else ""
         code_panel = f"""  <section class="code" aria-labelledby="code-h">
     <div class="code-head"><h2 id="code-h">The code behind it</h2>
-      <p>Every frame of this video is {'drawn by a JavaScript program (a Three.js film, rendered in a headless browser)' if s['js'] else 'rendered by a Python program, over photographic plates' if 'photographic plates' in s['md'] else 'drawn by a Python program'}. This is the heart of it, from <code>{esc(s['main'])}</code>, line {s['first']}.</p></div>
+      <p>Every frame of this video is {('drawn by a JavaScript program (Canvas 2D, drawn frame by frame in a headless browser)' if 'Canvas 2D' in s['md'] else 'drawn by a JavaScript program (a Three.js film, rendered in a headless browser)') if s['js'] else 'rendered by a Python program, over photographic plates' if 'photographic plates' in s['md'] else 'drawn by a Python program'}. This is the heart of it, from <code>{esc(s['main'])}</code>, line {s['first']}.</p></div>
     <div class="term" data-lock>
       <div class="term-bar"><span></span><span></span><span></span><b>songs/{s['slug']}/{esc(s['main'])}</b>
         <button class="copy" type="button" data-copy>Copy with credit</button></div>

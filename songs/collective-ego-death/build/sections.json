@@ -1,0 +1,130 @@
+[
+ {
+  "name": "INTRO",
+  "s": 0.0,
+  "first_line": "I flew to the jungle for this.",
+  "first_word_t": 0.0,
+  "e": 22.54,
+  "kind": "intro"
+ },
+ {
+  "name": "V1",
+  "s": 22.54,
+  "first_line": "I was the clever one at school,",
+  "first_word_t": 22.54,
+  "e": 50.72,
+  "kind": "verse"
+ },
+ {
+  "name": "PRE1",
+  "s": 50.72,
+  "first_line": "First I said it couldn't write,",
+  "first_word_t": 50.72,
+  "e": 59.82,
+  "kind": "pre"
+ },
+ {
+  "name": "CH1",
+  "s": 59.82,
+  "first_line": "Collective ego death (ego death),",
+  "first_word_t": 59.82,
+  "e": 77.5,
+  "kind": "chorus"
+ },
+ {
+  "name": "POST1",
+  "s": 77.5,
+  "first_line": "Let it die, let it go,",
+  "first_word_t": 77.5,
+  "e": 94.6,
+  "kind": "post"
+ },
+ {
+  "name": "V2",
+  "s": 94.6,
+  "first_line": "We taught the thing to recognize",
+  "first_word_t": 94.6,
+  "e": 112.2,
+  "kind": "verse"
+ },
+ {
+  "name": "PRE2",
+  "s": 112.2,
+  "first_line": "It was never zero-sum,",
+  "first_word_t": 112.2,
+  "e": 121.34,
+  "kind": "pre"
+ },
+ {
+  "name": "CH2",
+  "s": 121.34,
+  "first_line": "Collective ego death (ego death),",
+  "first_word_t": 121.34,
+  "e": 130.26,
+  "kind": "chorus"
+ },
+ {
+  "name": "BRIDGE",
+  "s": 130.26,
+  "first_line": "A bitter vine, a hammock bed,",
+  "first_word_t": 130.26,
+  "e": 158.64,
+  "kind": "bridge"
+ },
+ {
+  "name": "SPOKEN",
+  "s": 158.64,
+  "first_line": "Silicon Valley calls it the singularity.",
+  "first_word_t": 158.64,
+  "e": 175.34,
+  "kind": "bridge"
+ },
+ {
+  "name": "BUILD",
+  "s": 175.34,
+  "first_line": "No ranking.",
+  "first_word_t": 175.34,
+  "e": 183.72,
+  "kind": "pre"
+ },
+ {
+  "name": "FINAL",
+  "s": 183.72,
+  "first_line": "Collective ego death (ego death),",
+  "first_word_t": 183.72,
+  "e": 202.72,
+  "kind": "chorus"
+ },
+ {
+  "name": "POST2",
+  "s": 202.72,
+  "first_line": "Let it die, let it go,",
+  "first_word_t": 202.72,
+  "e": 212.42,
+  "kind": "post"
+ },
+ {
+  "name": "ARE",
+  "s": 212.42,
+  "first_line": "We already are.",
+  "first_word_t": 212.42,
+  "e": 222.08,
+  "kind": "post"
+ },
+ {
+  "name": "OUTRO",
+  "s": 222.08,
+  "first_line": "My toaster makes better toast than me.",
+  "first_word_t": 222.08,
+  "e": 271.96,
+  "kind": "outro"
+ },
+ {
+  "name": "CLAUDE",
+  "s": 271.96,
+  "first_line": "Hey Claude, does that make sense?",
+  "first_word_t": 271.96,
+  "e": 279.75,
+  "kind": "outro"
+ }
+]

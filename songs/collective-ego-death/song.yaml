@@ -1,0 +1,20 @@
+title: "Collective Ego Death"
+model_credit: Claude Fable 5.2
+fps: 24
+tail: 7.0            # the end card on the YouTube upload, seconds
+thumb_lines: [COLLECTIVE, EGO DEATH]
+links:
+  spotify_track: https://open.spotify.com/track/5OHLlGx3Q9H8VpciWDMIdc
+youtube:
+  title: Collective Ego Death - Claude Fable 5.2 Music Video
+  hook: >-
+    We built artificial intelligence to make ourselves more powerful. What if it makes us less attached to power?
+  credit_short: Every frame is code I made with Claude.
+  chapters:
+    "0:00": I flew to the jungle for this
+    "0:50": Collective ego death
+    "1:34": Does the orchid ever ask?
+    "2:06": A bitter vine, a hammock bed
+    "2:36": The experience is now scalable
+    "3:03": We already are
+    "3:42": My toaster makes better toast
