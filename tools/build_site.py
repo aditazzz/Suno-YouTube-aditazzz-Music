@@ -105,7 +105,7 @@ def lyrics_html(path):
                      "</p></div>" for l, lines in stanzas), sum(len(l) for _, l in stanzas)
 
 
-def is_js(path): return path.endswith((".js", ".mjs"))
+def is_js(path): return path.endswith((".js", ".mjs", ".ts", ".tsx"))   # TypeScript/React (Remotion) reads as JavaScript here
 
 
 def find_def(tree, name):
@@ -133,7 +133,10 @@ def excerpt(folder):
     src = open(path, encoding="utf-8").read(); lines = src.splitlines()
     a, b = 0, min(len(lines), 48)
     if is_js(path):
-        for pat in (r"^window\.renderAt\s*=", r"^(export\s+)?(async\s+)?function\s+render\w*\s*\("):
+        pats = (r"^window\.renderAt\s*=", r"^(export\s+)?(async\s+)?function\s+render\w*\s*\(")
+        if hint and path.endswith((".ts", ".tsx")):   # a Remotion film names its component: <!-- excerpt: x/Cards.tsx MyFilm -->
+            pats = (r"^(export\s+)?(const|function)\s+" + re.escape(hint.group(2)) + r"\b",) + pats
+        for pat in pats:
             hit = next((i for i, l in enumerate(lines) if re.match(pat, l)), None)
             if hit is not None:   # to the function's closing brace at the left margin
                 end = next((j for j in range(hit + 1, len(lines)) if lines[j].rstrip() in ("}", "};")), len(lines) - 1)
