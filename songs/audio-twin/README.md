@@ -1,8 +1,8 @@
 # Audio Twin (Hey Spotify)
 
-[![Audio Twin (Hey Spotify): watch on YouTube](thumbnail.jpg)](https://www.youtube.com/@adita_zzz)
+[![Audio Twin (Hey Spotify): watch on YouTube](thumbnail.jpg)](https://youtu.be/8_h_6MnGlwg)
 
-**▶ [Watch it on YouTube](https://www.youtube.com/@adita_zzz)** · 🎧 [Spotify](https://open.spotify.com/track/2mHRfGumtyFCugEmcmuRMy)
+**▶ [Watch it on YouTube](https://youtu.be/8_h_6MnGlwg)** · 🎧 [Spotify](https://open.spotify.com/track/2mHRfGumtyFCugEmcmuRMy)
 
 <!-- model: Claude Opus 5.5 -->
 
