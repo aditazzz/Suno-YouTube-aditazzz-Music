@@ -6,7 +6,7 @@
 
 <!-- model: Claude Fable 5.2 -->
 
-> I sent one text about the colours in a garage: purple, yellow, red. I never searched for a car. Then my feed turned
+> I left one comment on a story about the colours in a garage: purple, yellow, red. I never searched for a car. Then my feed turned
 > purple, then the billboards, then the whole town, and now a purple race car is parked in my driveway next to my
 > perfectly good white one. Did the algorithm read my mind, or did it put the idea there?
 
@@ -89,7 +89,7 @@ passes, so read it as the recipe rather than something that runs on its own.
 
 - 3:44 long, 6,715 frames at 30 fps, finished at 1920×1080, rendered on my Mac
 - 7 sections, about 9,800 lines of Python in this folder
-- 1 text message, 0 searches
+- 1 comment on a story, 0 searches
 - 1 purple car that followed me home
 
 ## Credits
