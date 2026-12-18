@@ -1,0 +1,30 @@
+title: "Under the Sycamore"
+model_credit: Astra 6.3
+tail: 10.8           # what the YouTube upload adds after the song (the end card), seconds
+youtube:
+  title: "The Way Home Is Through - Under the Sycamore (Astra 6.3 Music Video)"
+  hook: >-
+    She crossed the whole wide world for the gold she dreamed of, and found it right where she left it. Inspired by
+    The Alchemist by Paulo Coelho, made with GPT-6.3 Astra.
+  credit: >-
+    The video is code I made with Claude and Codex: GPT-6.3 Astra built the picture in Blender, Claude directed the
+    film, and every frame was rendered on my Mac. The lyrics are made of sand, timed word by word to the vocal.
+  credit_short: Every frame is code I made with Claude and Codex.
+  question: "If you've read The Alchemist: what did the film get right, and which nod to the book did you spot first?"
+  intro: '🌐 Site: https://aditazzz.github.io/videos/under-the-sycamore-daybreak/ | 💻 Code: https://github.com/aditazzz/Suno-YouTube-aditazzz-Music/tree/main/songs/under-the-sycamore-daybreak'
+  made_with: |-
+    Song: Suno (lyrics, concept and direction by aditazzz)
+    Picture: GPT-6.3 Astra (Codex), built and rendered in Blender
+    Direction, story, edit and review: Claude
+    Code: made with Claude and Codex
+  chapters:
+    "0:00": The girl who dreamed it
+    "0:19": The gate with the broken latch
+    "0:51": The ride through the roots
+    "1:28": I washed glass
+    "1:40": Sang till dawn
+    "1:49": I turned into wind
+    "2:00": Across the sea
+    "2:36": The stranger's map
+    "2:59": Dig right here
+    "3:35": Right where I left it

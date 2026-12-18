@@ -1,0 +1,98 @@
+[
+ {
+  "name": "INTRO",
+  "s": 0.0,
+  "first_line": "",
+  "first_word_t": 17.69360544217687,
+  "e": 17.69360544217687,
+  "kind": "intro"
+ },
+ {
+  "name": "INTRO",
+  "s": 17.69360544217687,
+  "first_line": "Mm, mm-mm",
+  "first_word_t": 19.160000228881835,
+  "e": 19.922721088435374,
+  "kind": "intro"
+ },
+ {
+  "name": "V1",
+  "s": 19.922721088435374,
+  "first_line": "Same old gate with the broken latch",
+  "first_word_t": 19.760000228881836,
+  "e": 32.182857142857145,
+  "kind": "verse"
+ },
+ {
+  "name": "V2",
+  "s": 32.182857142857145,
+  "first_line": "Roots through the floor of a church with no roof",
+  "first_word_t": 32.0,
+  "e": 42.05133786848072,
+  "kind": "verse"
+ },
+ {
+  "name": "PRE1",
+  "s": 42.05133786848072,
+  "first_line": "And oh, they laughed when I went",
+  "first_word_t": 41.75999999046326,
+  "e": 51.89659863945578,
+  "kind": "pre"
+ },
+ {
+  "name": "CH1",
+  "s": 51.89659863945578,
+  "first_line": "I had to leave to find it where I left it",
+  "first_word_t": 52.15999984741211,
+  "e": 88.70022675736962,
+  "kind": "chorus"
+ },
+ {
+  "name": "V3",
+  "s": 88.70022675736962,
+  "first_line": "I washed glass for a man who never went",
+  "first_word_t": 90.56000000238419,
+  "e": 108.29786848072563,
+  "kind": "verse"
+ },
+ {
+  "name": "PRE2",
+  "s": 108.29786848072563,
+  "first_line": "And oh, I turned into wind",
+  "first_word_t": 109.51999986171722,
+  "e": 120.58122448979591,
+  "kind": "pre"
+ },
+ {
+  "name": "CH2",
+  "s": 120.58122448979591,
+  "first_line": "I had to leave to find it where I left it",
+  "first_word_t": 120.88000011444092,
+  "e": 156.96689342403627,
+  "kind": "chorus"
+ },
+ {
+  "name": "BRIDGE",
+  "s": 156.96689342403627,
+  "first_line": "A stranger laughed at the end of the line",
+  "first_word_t": 158.7200002670288,
+  "e": 179.00263038548752,
+  "kind": "bridge"
+ },
+ {
+  "name": "FINAL",
+  "s": 179.00263038548752,
+  "first_line": "I'd leave again to find it where I left it",
+  "first_word_t": 179.3600001335144,
+  "e": 215.8294784580499,
+  "kind": "chorus"
+ },
+ {
+  "name": "OUTRO",
+  "s": 215.8294784580499,
+  "first_line": "Where I left it",
+  "first_word_t": 215.83999967575073,
+  "e": 233.2,
+  "kind": "outro"
+ }
+]
