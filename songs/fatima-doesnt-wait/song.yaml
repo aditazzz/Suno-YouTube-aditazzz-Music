@@ -1,0 +1,31 @@
+title: "Fatima Doesn't Wait"
+model_credit: Astra 6.3
+tail: 10.0           # the end card on the YouTube upload, seconds
+youtube:
+  title: "They Got One Thing Wrong - Fatima Doesn't Wait (Astra 6.3 Music Video)"
+  hook: >-
+    Great story. They got one thing wrong: Fatima doesn't wait. The third film in my Alchemist series, inspired by
+    The Alchemist by Paulo Coelho and made with GPT-6.3 Astra.
+  credit: >-
+    The video is code I made with Claude and Codex: GPT-6.3 Astra drew the picture in Python, Claude directed the
+    film, and every frame was rendered on my Mac. The verses happen on the pages of the book, and the choruses happen
+    inside its pictures.
+  credit_short: Every frame is code I made with Claude and Codex.
+  question: If you've read The Alchemist, did you ever wonder what Fatima did after he left?
+  intro: '🌐 Site: https://aditazzz.github.io/videos/fatima-doesnt-wait/ | 💻 Code: https://github.com/aditazzz/Suno-YouTube-aditazzz-Music/tree/main/songs/fatima-doesnt-wait'
+  made_with: |-
+    Song: Suno (lyrics, concept and direction by aditazzz)
+    Picture: GPT-6.3 Astra (Codex), drawn in code with Python and Skia
+    Direction, story, edit and review: Claude
+    Code: made with Claude and Codex
+  chapters:
+    "0:00": Great story
+    "0:21": He came with a map
+    "0:36": A lamp in the sand?
+    "0:51": The oasis comes too
+    "1:21": Before you came
+    "1:40": Lights out
+    "2:08": Have you seen him?
+    "2:27": The girl at the well
+    "2:55": Go find your treasure
+    "3:24": Maktub
