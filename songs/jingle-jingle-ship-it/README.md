@@ -1,8 +1,8 @@
 # Jingle, Jingle, Ship It
 
-[![Jingle, Jingle, Ship It: watch on YouTube](thumbnail.jpg)](https://youtu.be/qxyK6w8N7tk)
+[![Jingle, Jingle, Ship It: watch on YouTube](thumbnail.jpg)](https://youtu.be/_OOzrkSQM3M)
 
-**▶ [Watch it on YouTube](https://youtu.be/qxyK6w8N7tk)** · 🎧 [Spotify](https://open.spotify.com/track/7jEhXnoRNYgHfVZAfWEtLC)
+**▶ [Watch it on YouTube](https://youtu.be/_OOzrkSQM3M)** · 🎧 [Spotify](https://open.spotify.com/track/7jEhXnoRNYgHfVZAfWEtLC)
 
 <!-- model: Claude Opus 5.5 -->
 
