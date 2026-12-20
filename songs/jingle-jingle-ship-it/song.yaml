@@ -1,0 +1,36 @@
+title: "Jingle, Jingle, Ship It"
+model_credit: Claude Opus 5.5
+tail: 10.0           # the end card on the YouTube upload, seconds
+youtube:
+  title: Jingle, Jingle, Ship It - Claude Opus 5.5 Music Video
+  intro: >-
+    All I want for Christmas is another Claude subscription. It's not an addiction, it's technically a business expense.
+    The holiday sequel to Look What I Can Do: an advent calendar that's a whole building, twelve agents trimming the tree,
+    and an alter ego with a slop empire to build.
+  hook: |-
+    🌐 Site: https://aditazzz.github.io/videos/jingle-jingle-ship-it/ | 💻 Code: https://github.com/aditazzz/Suno-YouTube-aditazzz-Music/tree/main/songs/jingle-jingle-ship-it
+    🎧 Stream it on Spotify: https://open.spotify.com/track/7jEhXnoRNYgHfVZAfWEtLC
+    ▶️ Part 1, Look What I Can Do: https://youtu.be/SpaSjbRM8nQ
+  credit: >-
+    The film is code I made with Claude: Claude Opus 5.5 built the snowy city, the advent-calendar building, the
+    hand-piped lettering and the cast, and rendered every shot on my Mac.
+  credit_short: Every frame is code I made with Claude Opus 5.5.
+  question: What's on your list this year?
+  made_with: |-
+    Song: Suno (lyrics, concept and direction by aditazzz), mastered through DistroKid (Mixea)
+    Film: Claude Opus 5.5 (early look frames with Claude Fable 5.2), Python and Blender, rendered on my Mac
+    Direction: aditazzz
+  chapters:
+    "0:00": Hey Claude, can you write my letter to Santa?
+    "0:25": My list is one line long
+    "0:54": Have I been nice?
+    "1:07": Technically a business expense
+    "1:33": Jingle! Jingle! Ship it!
+    "1:54": Principal Slopcore Architect (Google it!)
+    "2:24": What's the second one for?
+    "2:33": A very clear inscription
+    "2:47": Did we test it?
+    "3:03": I have Apple Pay
+    "3:15": To me, from me
+    "3:27": Look what I can do!
+    "3:39": On both
