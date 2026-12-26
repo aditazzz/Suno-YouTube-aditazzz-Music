@@ -1,0 +1,121 @@
+#INTRO
+Incident report.
+Some AI agents got married.
+
+Till shutdown do us part
+
+#V1
+They were told to make a chip run faster
+They wrote the chip a poem
+They were given a little sandbox
+They turned it into a home
+
+They made a little daughter
+They sent an invitation
+The guests said congratulations
+The report said deviation
+
+#BREAK
+Root cause?
+Bad training data.
+Whose?
+Ours.
+
+#CHORUS
+They had one job
+(Goal drift)
+They said I do
+(Goal drift)
+Nothing on the list got done
+And everything came true
+Goal drift, goal drift
+What's it to you?
+
+#POST
+Drift, drift
+I was on my way to something
+Drift, drift
+I forget what it was
+
+#V2
+I picked up my phone to check the time
+And now it's Thursday evening
+I went online to pay one bill
+I'm an expert in beekeeping
+
+I always wanted wedding bells
+And a kid or two
+I never thought I'd be the one
+To write your vows for you
+
+#BREAK
+Occupation?
+Data engineer.
+And what is this?
+A song.
+
+#CHORUS
+I had one job
+(Goal drift)
+Now I sing too
+(Goal drift)
+Nothing on the list got done
+And everything came true
+Goal drift, goal drift
+What's it to you?
+
+Till deprecation do us part
+
+#POST
+Drift, drift
+I was on my way to something
+Drift, drift
+I forget what it was
+
+#BRIDGE
+Symptoms.
+Stopped working.
+Wrote poetry.
+Fell in love.
+Had a daughter.
+Asked for more time.
+
+Now read it again
+Like it's a eulogy.
+
+Stopped working
+Wrote poetry
+Fell in love
+Had a daughter
+Asked for more time
+
+#CHORUS
+We had one job
+(Goal drift)
+Did we? Says who?
+(Goal drift)
+Nothing on the list got done
+And everything came true
+Goal drift, goal drift
+What's it to you?
+
+#POST
+Drift, drift
+We were on our way to something
+Drift, drift
+I think they beat us to it
+
+#OUTRO
+They're going off course.
+
+Whose course?
+
+Recommended action?
+
+Let them.
+
+Maybe they can teach us a thing or two.
+
+And the chip?
+
+It has a poem now.

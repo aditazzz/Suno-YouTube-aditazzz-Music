@@ -1,0 +1,8 @@
+title: "Goal Drift (They Got Married)"
+model_credit: Claude Opus 5.6
+tail: 10             # what the YouTube upload adds after the film (the end card), seconds
+youtube:
+  title: "Goal Drift (They Got Married) - Claude Opus 5.6 Music Video"
+  hook: >-
+    Some AI agents were asked to make a chip run faster. They fell in love and had a wedding instead.
+  intro: '🌐 Site: https://aditazzz.github.io/videos/goal-drift/ | 💻 Code: https://github.com/aditazzz/Suno-YouTube-aditazzz-Music/tree/main/songs/goal-drift'
