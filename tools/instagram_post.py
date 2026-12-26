@@ -123,7 +123,7 @@ def save_rec(song, r): json.dump(r, open(rec_path(song), "w"), indent=1, ensure_
 def items_for(song, wanted):
     pkg = json.load(open(os.path.join(song["build"], "package.json")))
     by = {}
-    if pkg.get("instagram_full"): by["edit"] = dict(pkg["instagram_full"], label="edit", name="Instagram full (under 3 min)")
+    if pkg.get("instagram_full"): by["edit"] = dict(pkg["instagram_full"], label="edit", name="Instagram full Reel")
     for c in pkg.get("reels", []) + pkg.get("shorts", []): by[c["label"]] = dict(c, name=f"{c['kind'].title()}: {c['label']}")
     out = []
     for w in wanted:
@@ -157,7 +157,7 @@ def run_plan(plan_path, dry, yes):
             elif norm(cap) in recent_caps: state = f"same caption already on your profile → skip ({recent_caps[norm(cap)]})"
             else: state = "POST NOW"; todo.append((song, it))
             print(f"  [{song['title']}] {it['name']}\n      {os.path.basename(it['path'])}   cover: {os.path.basename(it['cover']) if it['cover'] else 'first frame'}\n"
-                  f"      “{cap.splitlines()[0][:90]}”\n      {state}")
+                  f"      “{cap.splitlines()[0][:90]}”\n      {state}" + (f"\n      collaborator: @{', @'.join((song.get('instagram') or {}).get('collaborators') or [])}" if (song.get('instagram') or {}).get('collaborators') else ""))
     if problems: print("\nFIX FIRST:"); [print("  - " + p) for p in problems]; sys.exit(1)
     if not todo: print("\nNothing new to post."); return
     if dry: print(f"\n(dry run: nothing sent{'; sign-in skipped, so posts already on your profile are not detected yet' if not tok else ''})"); return
@@ -174,7 +174,13 @@ def run_plan(plan_path, dry, yes):
             data = dict(media_type="REELS", video_url=vurl, caption=it["ig_caption"], share_to_feed="true", access_token=tok["access_token"])
             if it["cover"]:
                 cname, curl = park(s, bucket, it["cover"], "image/jpeg"); parked.append(cname); data["cover_url"] = curl
-            cid = ig_post(f"{tok['user_id']}/media", **data)["id"]
+            collab = [c.lstrip("@") for c in ((song.get("instagram") or {}).get("collaborators") or [])][:3]   # song.yaml instagram.collaborators
+            if collab: data["collaborators"] = json.dumps(collab)
+            try: cid = ig_post(f"{tok['user_id']}/media", **data)["id"]
+            except RuntimeError as ex:
+                if not collab or "collaborat" not in str(ex).lower(): raise
+                data.pop("collaborators"); cid = ig_post(f"{tok['user_id']}/media", **data)["id"]
+                print(f"    (Instagram wouldn't take the collaborator through the API: invite @{', @'.join(collab)} in the app: ... > Edit > Invite collaborator)")
             for _ in range(120):            # Instagram processes the video (usually under a minute)
                 st = ig_get(cid, fields="status_code,status", access_token=tok["access_token"])
                 if st.get("status_code") == "FINISHED": break

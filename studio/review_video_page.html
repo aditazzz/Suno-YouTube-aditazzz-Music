@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Base look = studio/review_page.html (injected by studio/review_video.py), then the video player on top. */
+__BASE_CSS__
+
+/* ---- video review ---- */
+.vcard { display: grid; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: 10px; overflow: hidden; scroll-margin-top: calc(var(--head-h) + env(safe-area-inset-top, 0px) + 12px); }
+.vcard[data-d="approve"] { border-left-color: var(--ok); }
+.vcard[data-d="changes"] { border-left-color: var(--chg); }
+.vcard.cur { border-top-color: var(--line-2); border-right-color: var(--line-2); border-bottom-color: var(--line-2); }
+.vhead { padding: 14px 18px 4px; display: grid; gap: 6px; }
+.vhead .title { font-size: 20px; }
+.stage { background: #000; position: relative; }
+.stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.stage.portrait video { width: auto; height: min(78vh, 960px); max-width: 100%; aspect-ratio: 9 / 16; margin: 0 auto; }
+.stage.still { padding: 0; }
+.stage.still img { display: block; max-width: 100%; max-height: 82vh; margin: 0 auto; height: auto; }
+.listen { margin: 18px 0 6px; }
+.listen h2 { font-size: 18px; margin: 0 0 8px; }
+.listen video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; }
+.listen .lsub { color: var(--faint); font-size: 13.5px; margin: 6px 0 0; }
+.readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding: 10px 18px 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.readout .fr { font-size: 22px; color: var(--ink); }
+.readout .fr small { font-size: 12px; color: var(--faint); letter-spacing: .08em; text-transform: uppercase; margin-right: 6px; }
+.readout .sh { font-size: 15px; color: var(--focus); }
+.readout .tm { font-size: 13px; color: var(--muted); margin-left: auto; }
+.tl { position: relative; height: 34px; margin: 10px 18px 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.tl .seg { position: absolute; top: 0; bottom: 0; border-right: 1px solid var(--line-2); overflow: hidden; font-family: var(--f-mono); font-size: 10px; color: var(--faint); padding: 2px 4px; pointer-events: none; white-space: nowrap; }
+.tl .seg:nth-child(even) { background: rgba(255,255,255,.03); }
+.tl .played { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(217,199,160,.13); pointer-events: none; }
+.tl .head { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; }
+.tl .mk { position: absolute; bottom: 0; width: 16px; height: 18px; margin-left: -8px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 2; }
+.tl .mk::after { content: ""; position: absolute; left: 50%; bottom: 0; margin-left: -5px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 10px solid var(--chg); }
+.tl .mk::before { content: ""; position: absolute; left: 50%; margin-left: -1px; bottom: 10px; top: -16px; width: 2px; background: rgba(240,138,36,.55); }
+.tl .mk:focus-visible { outline: 2px solid var(--focus); }
+.xport { display: grid; grid-template-columns: repeat(6, minmax(0, auto)) 1fr; gap: 8px; padding: 12px 18px 0; align-items: stretch; }
+.xport button, .btn { border: 1px solid var(--line-2); background: var(--panel-2); border-radius: 8px; padding: 12px 14px; font-weight: 600; font-size: 16px; cursor: pointer; min-height: 48px; font-variant-numeric: tabular-nums; }
+.xport button:hover, .btn:hover { border-color: var(--muted); }
+.xport .play { min-width: 92px; }
+.xport .noteb { grid-column: 7; background: var(--chg-bg); border-color: var(--chg); color: var(--chg); }
+.vbody { padding: 12px 18px 18px; display: grid; gap: 12px; }
+.composer { border: 1px solid var(--chg); background: var(--chg-bg); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; }
+.composer[hidden] { display: none; }
+.composer .ch { font-family: var(--f-mono); font-size: 13px; color: var(--chg); }
+.composer textarea { min-height: 70px; }
+.composer .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.go { background: var(--chg); color: #111; border-color: var(--chg); }
+.nlist { display: grid; gap: 6px; }
+.nlist h4 { margin: 0; font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
+.nrow { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: start; border: 1px solid var(--line); background: var(--bg); border-radius: 7px; padding: 8px 10px; }
+.nrow .jump { font-family: var(--f-mono); font-size: 13px; border: 1px solid var(--chg); color: var(--chg); background: var(--chg-bg); border-radius: 6px; padding: 4px 9px; cursor: pointer; white-space: nowrap; }
+.nrow .jump small { color: var(--muted); margin-left: 6px; }
+.nrow .txt { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.4em; }
+.nrow .acts { display: flex; gap: 6px; }
+.nrow .acts button { border: 1px solid var(--line-2); background: transparent; border-radius: 6px; padding: 3px 9px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+.nrow textarea { grid-column: 2 / 4; min-height: 60px; }
+.nrow .ns { grid-column: 2 / 4; font-family: var(--f-mono); font-size: 11px; color: var(--faint); }
+.nrow .ns.err { color: var(--chg); }
+.vnone { color: var(--faint); font-size: 13.5px; }
+.vdecide .decide { max-width: 520px; }
+.mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+@media (max-width: 640px) {
+  .xport { grid-template-columns: repeat(3, 1fr); }
+  .xport .noteb { grid-column: 1 / -1; }
+  .xport button { font-size: 17px; min-height: 54px; }
+  .readout .tm { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<script type="application/json" id="meta-data">__META_JSON__</script>
+<script type="application/json" id="clips-data">__CLIPS_JSON__</script>
+
+<main>
+  <section class="wrap top">
+    <div class="eyebrow" id="eyebrow">Video review</div>
+    <h1 id="h1">Video review</h1>
+    <p class="covers" id="covers"></p>
+    <ul class="notes-top" id="topnotes"></ul>
+    <div class="listen" id="listen" hidden><h2 id="listenh"></h2><video id="listenv" controls preload="metadata" playsinline controlsList="nodownload"></video><p class="lsub" id="listens"></p></div>
+    <details class="carried" id="carried" hidden><summary id="carriedsum"></summary><div class="strip" id="strip"></div></details>
+  </section>
+  <div class="bar-wrap" id="bar">
+    <div class="wrap bar-in">
+      <div class="tally" aria-live="polite"><span class="ok"><b id="t-ok">0</b> approved</span><span class="chg"><b id="t-chg">0</b> need changes</span><span><b id="t-open">0</b> to review</span><span><b id="t-notes">0</b> frame notes</span></div>
+      <div class="prog" aria-hidden="true"><i class="ok" id="p-ok" style="width:0"></i><i class="chg" id="p-chg" style="width:0"></i></div>
+      <div class="save" id="save" data-s="wait">Connecting…</div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="notice" id="notice" hidden></div>
+    <section class="list" id="list" aria-label="Clips"></section>
+    <section class="end" aria-labelledby="endh">
+      <h2 id="endh">Anything else</h2>
+      <label for="overall">Notes on the whole batch, or questions for Claude.</label>
+      <textarea class="note" id="overall" placeholder="Overall notes (optional)"></textarea>
+      <div class="donebar">
+        <button class="done" id="done" type="button">I'm done with this round</button>
+        <span class="donemsg" id="donemsg"></span>
+      </div>
+      <div class="keys"><kbd>,</kbd> <kbd>.</kbd> back / forward one frame · <kbd>&lt;</kbd> <kbd>&gt;</kbd> ten frames · <kbd>Space</kbd> play / pause · <kbd>N</kbd> note this frame · <kbd>J</kbd> <kbd>K</kbd> next / previous clip · <kbd>A</kbd> approve · <kbd>C</kbd> needs changes</div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  const META = JSON.parse(document.getElementById('meta-data').textContent);
+  const CLIPS = JSON.parse(document.getElementById('clips-data').textContent);
+  const COL = META.collection || 'round_1';
+  const NCOL = META.notes_collection || ('notes_' + COL);
+  const $ = (id) => document.getElementById(id);
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LSKEY = 'vreview:' + (META.key || META.title) + ':' + COL;
+  const CARRIED = META.carried || [];
+  const ICON_OK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+  const ICON_CHG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11.5 2.5l2 2-8 8H3.5v-2z"/></svg>';
+  const tc = (t) => { const m = Math.floor(t / 60); return m + ':' + (t - 60 * m).toFixed(2).padStart(5, '0'); };
+
+  $('eyebrow').textContent = META.eyebrow || 'Video review';
+  $('h1').innerHTML = esc(META.heading || META.title) + (META.round ? ' <em>· round ' + META.round + '</em>' : '');
+  $('covers').innerHTML = META.covers_html || esc(META.covers || '');
+  if (META.listen && META.listen.video) {   // one continuous file for sound and flow; frame notes stay on the parts
+    $('listenh').textContent = META.listen.label || 'Listen straight through';
+    $('listenv').src = META.listen.video;
+    $('listens').textContent = 'The whole film in one file (480p' + (META.listen.mb ? ', ' + META.listen.mb + ' MB' : '') + '). Leave frame notes on the parts below.';
+    $('listen').hidden = false;
+  }
+  (META.top_notes || []).forEach((n) => { const li = document.createElement('li'); li.className = n.kind || ''; li.innerHTML = n.html || esc(n.text); $('topnotes').appendChild(li); });
+  if (CARRIED.length) {
+    $('carried').hidden = false;
+    $('carriedsum').textContent = 'Already approved, unchanged (' + CARRIED.length + ')';
+    $('strip').innerHTML = CARRIED.map((c) => '<figure><img src="' + esc(c.poster) + '" alt="' + esc(c.title) + '" loading="lazy" width="320" height="180"><figcaption>' + esc(c.label || c.id) + ' · ' + esc(c.title) + '</figcaption></figure>').join('');
+  }
+
+  // ---- state
+  const S = {}; CLIPS.forEach((c) => { S[c.id] = { decision: '', note: '' }; });
+  let NOTES = {};                                   // note id -> doc (live, not deleted)
+  let overall = { note: '', done: false, at: '' };
+  let cur = 0, db = null, mode = 'wait', pushed = false;
+  const P = {};                                     // per clip player state
+  const byId = (id) => CLIPS.find((c) => c.id === id);
+
+  // ---- cards
+  const list = $('list');
+  CLIPS.forEach((c, i) => {
+    const a = document.createElement('article');
+    a.className = 'vcard'; a.id = 'c-' + c.id; a.dataset.d = '';
+    const facts = [];
+    if (c.changed) facts.push('<div class="what"><dt>What changed</dt><dd>' + esc(c.changed) + '</dd></div>');
+    if (c.reopened) facts.push('<div class="what"><dt>Back for review</dt><dd>' + esc(c.reopened) + '</dd></div>');
+    if (c.last) facts.push('<div class="last"><dt>Your last note</dt><dd>' + esc(c.last) + '</dd></div>');
+    if (c.last_frames && c.last_frames.length) facts.push('<div class="last"><dt>Your last frame notes</dt><dd>' + c.last_frames.map((x) => 'f' + esc(x.frame) + (x.shot ? ' (' + esc(x.shot) + ')' : '') + ': ' + esc(x.note)).join('<br>') + '</dd></div>');
+    if (c.notes) facts.push('<div><dt>Design notes</dt><dd>' + esc(c.notes) + '</dd></div>');
+    if (c.kind === 'card') {                       // a still card (cover, title, description ...): image + decision, no player
+      a.innerHTML =
+        '<div class="vhead"><div class="row1"><span class="id">' + esc(c.label || c.id) + '</span><span class="pos">' + esc(c.pos || '') + '</span><span class="status" id="st-' + c.id + '">To review</span></div>' +
+        '<h3 class="title">' + esc(c.title) + '</h3>' +
+        (facts.length ? '<dl class="facts">' + facts.join('') + '</dl>' : '') + '</div>' +
+        '<div class="stage still"><img src="' + esc(c.poster) + '" alt="' + esc(c.title) + '" loading="lazy"></div>' +
+        '<div class="vbody">' +
+          '<div class="vdecide"><div class="decide" role="group" aria-label="Decision for ' + esc(c.title) + '">' +
+            '<button type="button" class="dbtn ok" id="ok-' + c.id + '" aria-pressed="false">' + ICON_OK + 'Approve</button>' +
+            '<button type="button" class="dbtn chg" id="chg-' + c.id + '" aria-pressed="false">' + ICON_CHG + 'Needs changes</button></div></div>' +
+          '<textarea class="note" id="note-' + c.id + '" rows="2" placeholder="Note (optional)" aria-label="Note for ' + esc(c.title) + '"></textarea>' +
+          '<div class="rowsave" id="rs-' + c.id + '"></div>' +
+        '</div>';
+      list.appendChild(a);
+      setupDecide(c, a);
+      return;
+    }
+    a.innerHTML =
+      '<div class="vhead"><div class="row1"><span class="id">' + esc(c.label || c.id) + '</span><span class="pos">' + esc(c.pos || '') + '</span><span class="status" id="st-' + c.id + '">To review</span></div>' +
+      '<h3 class="title">' + esc(c.title) + '</h3>' +
+      (facts.length ? '<dl class="facts">' + facts.join('') + '</dl>' : '') + '</div>' +
+      '<div class="stage' + (META.portrait ? ' portrait' : '') + '"><video id="v-' + c.id + '" src="' + esc(c.video) + '" poster="' + esc(c.poster) + '" preload="metadata" playsinline controlsList="nodownload"></video></div>' +
+      '<div class="readout"><span class="fr"><small>frame</small><span id="fr-' + c.id + '">' + c.start_frame + '</span></span><span class="sh" id="sh-' + c.id + '"></span><span class="tm" id="tm-' + c.id + '"></span></div>' +
+      '<div class="tl" id="tl-' + c.id + '" role="slider" aria-label="Timeline for ' + esc(c.title) + '" tabindex="0"></div>' +
+      '<div class="xport">' +
+        '<button type="button" data-a="-10" aria-label="Back ten frames">−10</button>' +
+        '<button type="button" data-a="-1" aria-label="Back one frame">−1 frame</button>' +
+        '<button type="button" class="play" data-a="play">Play</button>' +
+        '<button type="button" data-a="1" aria-label="Forward one frame">+1 frame</button>' +
+        '<button type="button" data-a="10" aria-label="Forward ten frames">+10</button>' +
+        '<button type="button" data-a="mute" aria-label="Mute">Sound</button>' +
+        '<button type="button" class="noteb" data-a="note">Note this frame</button>' +
+      '</div>' +
+      '<div class="vbody">' +
+        '<div class="composer" id="cmp-' + c.id + '" hidden><div class="ch" id="cmph-' + c.id + '"></div>' +
+          '<textarea class="note" id="cmpt-' + c.id + '" placeholder="What is wrong (or right) on this exact frame?" aria-label="Frame note"></textarea>' +
+          '<div class="row"><button type="button" class="btn go" data-a="save">Save note</button><button type="button" class="btn" data-a="cancel">Cancel</button></div></div>' +
+        '<div class="nlist"><h4>Frame notes (<span id="nc-' + c.id + '">0</span>)</h4><div id="nl-' + c.id + '" class="nlist"><div class="vnone">None yet. Pause on a frame and press “Note this frame”.</div></div></div>' +
+        '<div class="vdecide"><div class="decide" role="group" aria-label="Decision for ' + esc(c.title) + '">' +
+          '<button type="button" class="dbtn ok" id="ok-' + c.id + '" aria-pressed="false">' + ICON_OK + 'Approve clip</button>' +
+          '<button type="button" class="dbtn chg" id="chg-' + c.id + '" aria-pressed="false">' + ICON_CHG + 'Needs changes</button></div></div>' +
+        '<textarea class="note" id="note-' + c.id + '" rows="2" placeholder="Overall note for this clip (optional)" aria-label="Overall note for ' + esc(c.title) + '"></textarea>' +
+        '<div class="rowsave" id="rs-' + c.id + '"></div>' +
+      '</div>';
+    list.appendChild(a);
+    setupPlayer(c, i, a);
+  });
+
+  function setupPlayer(c, i, root) {
+    const v = $('v-' + c.id), tl = $('tl-' + c.id), fps = c.fps, n = c.n;
+    const p = P[c.id] = { v, fps, n, c, composeFrame: null, raf: 0 };
+    p.frame = () => Math.max(0, Math.min(n - 1, Math.floor(v.currentTime * fps + 0.05)));
+    p.seek = (f) => { f = Math.max(0, Math.min(n - 1, Math.round(f))); v.pause(); v.currentTime = (f + 0.5) / fps; p.show(f); return f; };
+    p.shotAt = (film) => { const s = (c.shots || []).find((x) => film >= x.a && film <= x.b); return s ? s.id : ''; };
+    p.show = (f) => {
+      if (f == null) f = p.frame();
+      const film = c.start_frame + f;
+      $('fr-' + c.id).textContent = film;
+      $('sh-' + c.id).textContent = p.shotAt(film);
+      $('tm-' + c.id).textContent = 'clip ' + (f + 1) + '/' + n + ' · ' + tc(film / fps) + ' ' + (META.where || 'in the film');
+      const pct = 100 * (f + 0.5) / n;
+      p.head.style.left = pct + '%'; p.played.style.width = pct + '%';
+      tl.setAttribute('aria-valuenow', film);
+    };
+    // timeline: shot bands, played bar, head, note markers
+    (c.shots || []).forEach((s) => {
+      const a = Math.max(s.a, c.start_frame), b = Math.min(s.b, c.start_frame + n - 1);
+      if (b < a) return;
+      const d = document.createElement('div'); d.className = 'seg';
+      d.style.left = (100 * (a - c.start_frame) / n) + '%'; d.style.width = (100 * (b - a + 1) / n) + '%'; d.textContent = s.id; tl.appendChild(d);
+    });
+    p.played = document.createElement('div'); p.played.className = 'played'; tl.appendChild(p.played);
+    p.head = document.createElement('div'); p.head.className = 'head'; tl.appendChild(p.head);
+    p.markers = document.createElement('div'); tl.appendChild(p.markers);
+    const posToFrame = (e) => { const r = tl.getBoundingClientRect(); return Math.floor(Math.max(0, Math.min(0.9999, (e.clientX - r.left) / r.width)) * n); };
+    let drag = false;
+    tl.addEventListener('pointerdown', (e) => { if (e.target.closest('.mk')) return; drag = true; tl.setPointerCapture(e.pointerId); p.seek(posToFrame(e)); setCur(i, false); });
+    tl.addEventListener('pointermove', (e) => { if (drag) p.seek(posToFrame(e)); });
+    tl.addEventListener('pointerup', () => { drag = false; });
+    tl.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); p.seek(p.frame() - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); p.seek(p.frame() + 1); } });
+    // readout while playing
+    const tick = () => { p.show(); if (!v.paused && !v.ended) p.raf = requestAnimationFrame(tick); };
+    v.addEventListener('play', () => { setCur(i, false); $('c-' + c.id).querySelector('[data-a=play]').textContent = 'Pause'; cancelAnimationFrame(p.raf); p.raf = requestAnimationFrame(tick); });
+    v.addEventListener('pause', () => { $('c-' + c.id).querySelector('[data-a=play]').textContent = 'Play'; cancelAnimationFrame(p.raf); p.show(); });
+    v.addEventListener('ended', () => { $('c-' + c.id).querySelector('[data-a=play]').textContent = 'Play'; p.show(n - 1); });
+    v.addEventListener('seeked', () => p.show());
+    v.addEventListener('loadedmetadata', () => { if (v.paused && v.currentTime === 0) { p.show(0); } });
+    v.addEventListener('click', () => togglePlay(c.id));
+    root.addEventListener('pointerdown', () => setCur(i, false));
+    root.querySelector('.xport').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
+      if (a === 'play') togglePlay(c.id);
+      else if (a === 'mute') { v.muted = !v.muted; b.textContent = v.muted ? 'Muted' : 'Sound'; }
+      else if (a === 'note') openComposer(c.id);
+      else p.seek(p.frame() + parseInt(a, 10));
+    });
+    root.querySelector('.composer').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.a === 'save') saveComposer(c.id); else if (b.dataset.a === 'cancel') closeComposer(c.id);
+    });
+    $('cmpt-' + c.id).addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); saveComposer(c.id); } });
+    $('ok-' + c.id).addEventListener('click', () => decide(c.id, 'approve'));
+    $('chg-' + c.id).addEventListener('click', () => decide(c.id, 'changes'));
+    const ta = $('note-' + c.id);
+    ta.addEventListener('input', () => { S[c.id].note = ta.value; touch(c.id); debounce('n' + c.id, () => commit(c.id)); });
+    ta.addEventListener('blur', () => { if (timers['n' + c.id]) commit(c.id); });
+    ta.addEventListener('focus', () => setCur(i, false));
+    p.show(0);
+  }
+  function setupDecide(c, root) {                   // still cards: decision + note only
+    const i = CLIPS.indexOf(c);
+    root.addEventListener('pointerdown', () => setCur(i, false));
+    $('ok-' + c.id).addEventListener('click', () => decide(c.id, 'approve'));
+    $('chg-' + c.id).addEventListener('click', () => decide(c.id, 'changes'));
+    const ta = $('note-' + c.id);
+    ta.addEventListener('input', () => { S[c.id].note = ta.value; touch(c.id); debounce('n' + c.id, () => commit(c.id)); });
+    ta.addEventListener('blur', () => { if (timers['n' + c.id]) commit(c.id); });
+    ta.addEventListener('focus', () => setCur(i, false));
+  }
+  function togglePlay(id) { if (!P[id]) return; const v = P[id].v; if (v.paused) { Object.keys(P).forEach((k) => { if (k !== id) P[k].v.pause(); }); v.play(); } else v.pause(); }
+
+  // ---- frame notes
+  function openComposer(id) {
+    const p = P[id]; p.v.pause();
+    const f = p.frame(); p.composeFrame = f; const film = p.c.start_frame + f;
+    $('cmp-' + id).hidden = false;
+    $('cmph-' + id).textContent = 'Note for frame ' + film + (p.shotAt(film) ? ' · ' + p.shotAt(film) : '') + ' · ' + tc(film / p.fps);
+    const t = $('cmpt-' + id); t.value = ''; t.focus();
+  }
+  function closeComposer(id) { $('cmp-' + id).hidden = true; P[id].composeFrame = null; }
+  function saveComposer(id) {
+    const p = P[id], t = $('cmpt-' + id), txt = t.value.trim();
+    if (!txt) { t.focus(); return; }
+    const film = p.c.start_frame + p.composeFrame;
+    const nid = 'n_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const doc = { clip: id, frame: film, time: +(film / p.fps).toFixed(4), clip_time: +((p.composeFrame + 0.5) / p.fps).toFixed(4), shot: p.shotAt(film), note: txt, created: new Date().toISOString() };
+    NOTES[nid] = doc; nDirty.add(nid); closeComposer(id); renderNotes(); writeNote(nid);
+  }
+  const nDirty = new Set(), nInflight = new Set(), nGone = new Set();
+  function renderNotes() {
+    CLIPS.forEach((c) => {
+      if (c.kind === 'card') return;
+      const mine = Object.keys(NOTES).filter((k) => NOTES[k].clip === c.id).sort((a, b) => NOTES[a].frame - NOTES[b].frame || (NOTES[a].created > NOTES[b].created ? 1 : -1));
+      $('nc-' + c.id).textContent = mine.length;
+      const box = $('nl-' + c.id);
+      if (box.querySelector('textarea:focus')) { P[c.id].markers.innerHTML = ''; mine.forEach((k) => addMarker(c, k)); return; }
+      box.innerHTML = mine.length ? '' : '<div class="vnone">None yet. Pause on a frame and press “Note this frame”.</div>';
+      P[c.id].markers.innerHTML = '';
+      mine.forEach((k) => {
+        const d = NOTES[k], row = document.createElement('div'); row.className = 'nrow'; row.dataset.id = k;
+        row.innerHTML = '<button type="button" class="jump">f' + esc(d.frame) + '<small>' + esc(d.shot || '') + '</small></button><div class="txt">' + esc(d.note) + '</div><div class="acts"><button type="button" data-x="edit">Edit</button><button type="button" data-x="del">Delete</button></div><div class="ns" id="ns-' + k + '"></div>';
+        row.querySelector('.jump').addEventListener('click', () => { P[c.id].seek(d.frame - c.start_frame); setCur(CLIPS.indexOf(c), false); });
+        row.querySelector('[data-x=del]').addEventListener('click', () => delNote(k));
+        row.querySelector('[data-x=edit]').addEventListener('click', () => editNote(k, row));
+        box.appendChild(row);
+        addMarker(c, k);
+      });
+      tally();
+    });
+  }
+  function addMarker(c, k) {
+    const d = NOTES[k], m = document.createElement('button'); m.type = 'button'; m.className = 'mk';
+    m.style.left = (100 * (d.frame - c.start_frame + 0.5) / c.n) + '%'; m.title = 'f' + d.frame + ': ' + d.note; m.setAttribute('aria-label', 'Note at frame ' + d.frame);
+    m.addEventListener('click', (e) => { e.stopPropagation(); P[c.id].seek(d.frame - c.start_frame); });
+    P[c.id].markers.appendChild(m);
+  }
+  function editNote(k, row) {
+    const d = NOTES[k]; if (row.querySelector('textarea')) return;
+    const ta = document.createElement('textarea'); ta.className = 'note'; ta.value = d.note; row.insertBefore(ta, row.querySelector('.ns'));
+    row.querySelector('.txt').hidden = true;
+    const b = row.querySelector('[data-x=edit]'); b.textContent = 'Save';
+    const fin = () => { const v = ta.value.trim(); if (v && v !== d.note) { d.note = v; d.edited = new Date().toISOString(); nDirty.add(k); writeNote(k); } renderNotes(); };
+    b.onclick = fin; ta.focus();
+    ta.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); fin(); } else if (e.key === 'Escape') { renderNotes(); } });
+  }
+  async function delNote(k) {
+    const d = NOTES[k]; delete NOTES[k]; nDirty.delete(k); nGone.add(k); renderNotes(); saveLocal();
+    if (!db) return;
+    try { await db.collection(NCOL).doc(k).delete(); }
+    catch (e) { try { await db.collection(NCOL).doc(k).set(Object.assign({}, d, { deleted: true })); } catch (e2) { setMode('error'); } }
+  }
+  async function writeNote(k) {
+    saveLocal();
+    const ns = $('ns-' + k);
+    if (!db) { if (ns && mode === 'local') ns.textContent = 'Kept in this browser only'; return; }
+    if (nInflight.has(k)) return; nInflight.add(k); setMode('saving');
+    try { await db.collection(NCOL).doc(k).set(NOTES[k]); nDirty.delete(k); const e = $('ns-' + k); if (e) { e.textContent = 'Saved'; e.classList.remove('err'); } }
+    catch (e) { const el = $('ns-' + k); if (el) { el.textContent = 'Not saved: ' + (e && e.message ? e.message : 'could not reach the store'); el.classList.add('err'); } setMode('error'); }
+    finally { nInflight.delete(k); if (!nInflight.size && !inflight.size && mode === 'saving') setMode('live'); }
+  }
+
+  // ---- decisions
+  function paint(id) {
+    const st = S[id], c = $('c-' + id);
+    c.dataset.d = st.decision;
+    $('ok-' + id).setAttribute('aria-pressed', st.decision === 'approve');
+    $('chg-' + id).setAttribute('aria-pressed', st.decision === 'changes');
+    $('st-' + id).textContent = st.decision === 'approve' ? 'Approved' : st.decision === 'changes' ? 'Needs changes' : 'To review';
+    const ta = $('note-' + id); if (document.activeElement !== ta && ta.value !== st.note) ta.value = st.note;
+  }
+  function tally() {
+    let ok = CARRIED.length, chg = 0;
+    CLIPS.forEach((c) => { if (S[c.id].decision === 'approve') ok++; else if (S[c.id].decision === 'changes') chg++; });
+    const n = CLIPS.length + CARRIED.length, open = n - ok - chg;
+    $('t-ok').textContent = ok; $('t-chg').textContent = chg; $('t-open').textContent = open; $('t-notes').textContent = Object.keys(NOTES).length;
+    $('p-ok').style.width = (100 * ok / n) + '%'; $('p-chg').style.width = (100 * chg / n) + '%';
+  }
+  function decide(id, d) { S[id].decision = S[id].decision === d ? '' : d; touch(id); paint(id); tally(); commit(id); if (S[id].decision === 'changes' && !S[id].note && !Object.keys(NOTES).some((k) => NOTES[k].clip === id)) $('note-' + id).focus(); }
+
+  const dirty = new Set(), timers = {}, inflight = new Set(), queued = new Set(), edits = {};
+  let overallDirty = false;
+  function touch(id) { dirty.add(id); edits[id] = (edits[id] || 0) + 1; }
+  function debounce(k, fn) { clearTimeout(timers[k]); timers[k] = setTimeout(() => { delete timers[k]; fn(); }, 700); }
+  function commit(id) { clearTimeout(timers['n' + id]); delete timers['n' + id]; write(id); }
+  function body(id) {
+    if (id === '_overall') return { note: overall.note, done: overall.done, at: overall.at };
+    const c = byId(id);
+    return { decision: S[id].decision, note: S[id].note, label: c.label || id, updated: new Date().toISOString() };
+  }
+  function msg(id, t, err) {
+    const el = id === '_overall' ? $('donemsg') : $('rs-' + id);
+    if (!el || (id === '_overall' && !err && overall.done)) return;
+    el.textContent = t; el.classList.toggle('err', !!err);
+  }
+  async function write(id) {
+    saveLocal();
+    if (!db) { if (mode === 'local') msg(id, 'Kept in this browser only'); return; }
+    if (inflight.has(id)) { queued.add(id); return; }
+    inflight.add(id); setMode('saving'); msg(id, 'Saving…');
+    const ed = edits[id];
+    try {
+      await db.collection(COL).doc(id).set(body(id));
+      if (id === '_overall') overallDirty = false;
+      else if (edits[id] === ed && !timers['n' + id]) dirty.delete(id);
+      msg(id, queued.has(id) ? 'Saving…' : 'Saved');
+    } catch (e) {
+      msg(id, 'Not saved: ' + (e && e.message ? e.message : 'the page could not reach its store') + '. Change it again to retry.', true);
+      setMode('error');
+    } finally {
+      inflight.delete(id);
+      if (queued.delete(id)) write(id); else if (!inflight.size && !nInflight.size && mode === 'saving') setMode('live');
+    }
+  }
+  function setMode(m) {
+    mode = m; const el = $('save'); el.dataset.s = m;
+    el.textContent = { wait: 'Connecting…', live: 'Saved', saving: 'Saving…', local: 'Not connected', error: 'Some changes did not save' }[m];
+  }
+  function saveLocal() { try { localStorage.setItem(LSKEY, JSON.stringify({ S, overall, NOTES })); } catch (e) { /* storage blocked */ } }
+  function loadLocal() {
+    try {
+      const d = JSON.parse(localStorage.getItem(LSKEY) || 'null'); if (!d) return;
+      Object.keys(d.S || {}).forEach((id) => { if (S[id]) S[id] = { decision: d.S[id].decision || '', note: d.S[id].note || '' }; });
+      if (d.overall) overall = Object.assign(overall, d.overall);
+      Object.keys(d.NOTES || {}).forEach((k) => { if (byId(d.NOTES[k].clip)) { NOTES[k] = d.NOTES[k]; nDirty.add(k); } });
+    } catch (e) { /* no draft */ }
+  }
+
+  const ov = $('overall');
+  ov.addEventListener('input', () => { overall.note = ov.value; overallDirty = true; debounce('ov', () => write('_overall')); });
+  ov.addEventListener('blur', () => { if (timers.ov) { clearTimeout(timers.ov); delete timers.ov; write('_overall'); } });
+  $('done').addEventListener('click', () => { overall.done = true; overall.at = new Date().toISOString(); overall.note = ov.value; overallDirty = true; paintDone(); write('_overall'); });
+  function paintDone() {
+    if (document.activeElement !== ov && ov.value !== overall.note) ov.value = overall.note;
+    if (!overall.done) return;
+    const open = CLIPS.filter((c) => !S[c.id].decision).length;
+    $('done').textContent = 'Round marked done';
+    $('donemsg').textContent = 'Thanks. Tell Claude in chat; it reads your decisions and frame notes from this page.' + (open ? ' ' + open + ' clip(s) still to review; you can keep going.' : '');
+  }
+
+  // ---- connect
+  loadLocal(); CLIPS.forEach((c) => paint(c.id)); renderNotes(); tally(); paintDone();
+  const loadTimer = setTimeout(() => { if (mode === 'wait') notice('Saved decisions can’t be reached yet. Anything you mark now is kept and saved once the page connects.'); }, 10000);
+  function notice(t) { $('notice').textContent = t; $('notice').hidden = !t; }
+  const use = window.claude && window.claude.use ? window.claude.use('db') : Promise.resolve(null);
+  use.then((d) => {
+    if (!d) { clearTimeout(loadTimer); setMode('local'); notice('This copy isn’t connected to Claude, so your decisions and notes are kept in this browser only. Open the page from Claude to save them where Claude can read them.'); return; }
+    db = d;
+    db.collection(COL).onSnapshot((snap) => {
+      if (!snap.metadata.fromCache) { clearTimeout(loadTimer); notice(''); if (mode === 'wait') setMode('live'); }
+      snap.docs.forEach((doc) => {
+        const id = doc.id, v = doc.data() || {};
+        if (id === '_overall') { if (!overallDirty && !inflight.has(id)) { overall = { note: typeof v.note === 'string' ? v.note : '', done: !!v.done, at: v.at || '' }; paintDone(); } return; }
+        if (!S[id] || dirty.has(id) || inflight.has(id)) return;
+        S[id] = { decision: v.decision === 'approve' || v.decision === 'changes' ? v.decision : '', note: typeof v.note === 'string' ? v.note : '' };
+        paint(id);
+      });
+      tally();
+      if (!pushed && !snap.metadata.fromCache) {
+        pushed = true; const have = new Set(snap.docs.map((x) => x.id));
+        CLIPS.forEach((c) => { if (dirty.has(c.id) || (!have.has(c.id) && (S[c.id].decision || S[c.id].note))) write(c.id); });
+        if (overallDirty || (!have.has('_overall') && (overall.note || overall.done))) write('_overall');
+      }
+    }, (e) => { clearTimeout(loadTimer); setMode('error'); notice('The page lost its connection to saved decisions (' + (e && e.message ? e.message : 'unavailable') + '). Reopen it from Claude.'); });
+    db.collection(NCOL).onSnapshot((snap) => {
+      const seen = new Set();
+      snap.docs.forEach((doc) => {
+        const k = doc.id, v = doc.data() || {}; seen.add(k);
+        if (v.deleted || nGone.has(k)) { delete NOTES[k]; return; }
+        if (nDirty.has(k) || nInflight.has(k) || !byId(v.clip)) return;
+        NOTES[k] = { clip: v.clip, frame: v.frame, time: v.time, clip_time: v.clip_time, shot: v.shot || '', note: v.note || '', created: v.created || '', edited: v.edited };
+      });
+      if (!snap.metadata.fromCache) {                // notes deleted elsewhere drop out; unsent local ones go up
+        Object.keys(NOTES).forEach((k) => { if (!seen.has(k)) { if (nDirty.has(k) || nInflight.has(k)) writeNote(k); else delete NOTES[k]; } });
+      }
+      renderNotes(); tally();
+    }, () => { /* the first collection's error handler already says so */ });
+  });
+
+  // ---- current clip + keys
+  const bar = $('bar');
+  const stickyH = () => (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0);
+  const setHeadH = () => document.documentElement.style.setProperty('--head-h', stickyH() + 'px');
+  setHeadH(); window.addEventListener('resize', setHeadH);
+  function setCur(i, scroll) {
+    const p = $('c-' + CLIPS[cur].id); if (p) p.classList.remove('cur');
+    cur = i; const c = $('c-' + CLIPS[i].id); c.classList.add('cur'); if (scroll) c.scrollIntoView({ block: 'start' });
+  }
+  function stepClip(d) { const k = Math.max(0, Math.min(CLIPS.length - 1, cur + d)); const q = P[CLIPS[cur].id]; if (q) q.v.pause(); setCur(k, true); }
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target, typing = t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT');
+    if (typing) { if (e.key === 'Escape') t.blur(); return; }
+    if (!CLIPS.length) return;
+    const id = CLIPS[cur].id, p = P[id];
+    if (!p && ',.<> n'.includes(e.key)) return;   // still card: no player keys
+    if (e.key === ',') { e.preventDefault(); p.seek(p.frame() - 1); }
+    else if (e.key === '.') { e.preventDefault(); p.seek(p.frame() + 1); }
+    else if (e.key === '<') { e.preventDefault(); p.seek(p.frame() - 10); }
+    else if (e.key === '>') { e.preventDefault(); p.seek(p.frame() + 10); }
+    else if (e.key === ' ' && !(t && (t.tagName === 'BUTTON' || t.tagName === 'SUMMARY'))) { e.preventDefault(); togglePlay(id); }
+    else if (e.key === 'n') { e.preventDefault(); openComposer(id); }
+    else if (e.key === 'j') { e.preventDefault(); stepClip(1); }
+    else if (e.key === 'k') { e.preventDefault(); stepClip(-1); }
+    else if (e.key === 'a') { e.preventDefault(); decide(id, 'approve'); }
+    else if (e.key === 'c') { e.preventDefault(); decide(id, 'changes'); }
+  });
+  window.__vr = { P, NOTES, S, CLIPS };            // (for the test harness)
+  if (CLIPS.length) setCur(0, false);
+})();
+</script>
+</body>
+</html>

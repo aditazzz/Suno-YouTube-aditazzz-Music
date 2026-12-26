@@ -192,6 +192,9 @@ platforms change often, so check them again before you rely on them (sources at 
   thumbnail or design on a page, each with Approve / Needs changes and a note that saves itself, and Claude reads the
   answers back as data. Each round is a fresh set on the same page with only what changed, plus anything a change put
   back up. Nothing goes to a final render until every item is approved.
+- **Review video on the exact frame.** [`studio/review_video.py`](../studio/review_video.py) puts a cut on a page in short
+  parts: pause anywhere, leave a note on that frame, and the frame number comes back with the note. "The hand at 1:14"
+  stops being a guessing game.
 - **Critique before showing.** Claude reviews its own frames as a professional designer would before anything goes on
   the review page. For a big film: several independent reviews plus a director's pass, every finding kept or cut with a
   reason, then fixes in parallel with one agent per file.

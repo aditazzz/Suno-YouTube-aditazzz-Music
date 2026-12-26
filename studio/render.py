@@ -91,7 +91,7 @@ def concat(song_dir, fmt, step=300):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", os.path.join(b, f"video_{fmt}.mp4")], check=True)
     print("concat done")
 
-def finals(song, fmt):
+def finals(song, fmt, vcopy=False, acodec="aac", abitrate="320k"):
     os.makedirs(song["out_dir"], exist_ok=True); b = song["build"]
     vid = os.path.join(b, f"video_{fmt}.mp4"); T = song["title"]
     if fmt.startswith("16x9"):   # 1080p, or a native 1440p / 4K master (YouTube gives those its better codec)
@@ -101,8 +101,17 @@ def finals(song, fmt):
         out = os.path.join(song["out_dir"], f"{T} - Instagram 9x16 full.mp4"); vb = ["-b:v", "4M", "-maxrate", "6M", "-bufsize", "10M"]
     tail = float(song.get("tail", 0))   # silent seconds after the song for the end screen
     af = ["-af", f"apad=pad_dur={tail}"] if tail else []
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", vid, "-i", song["audio"], "-map", "0:v", "-map", "1:a", "-c:v", "libx264",
-                    "-preset", "fast", *vb, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "320k", *af, "-shortest", "-movflags", "+faststart", out], check=True)
+    # vcopy: the picture is already the finished delivery encode (e.g. a 1440p master); only the song is muxed in (no second video generation)
+    venc = ["-c:v", "copy"] if vcopy else ["-c:v", "libx264", "-preset", "fast", *vb, "-pix_fmt", "yuv420p"]
+    if acodec == "aac_at" and "aac_at" not in subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True).stdout:
+        acodec = "aac"   # AudioToolbox AAC is macOS-only
+    end = ["-shortest"]
+    if vcopy:   # keep every picture frame: pad the song with silence to the picture's length instead of trimming to the shorter stream
+        vdur = float(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "csv=p=0", vid],
+                                    capture_output=True, text=True, check=True).stdout.strip())
+        af = ["-af", "apad"]; end = ["-t", f"{vdur:.4f}"]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", vid, "-i", song["audio"], "-map", "0:v", "-map", "1:a", *venc,
+                    "-c:a", acodec, "-b:a", abitrate, *af, *end, "-movflags", "+faststart", out], check=True)
     print("wrote", out)
 
 if __name__ == "__main__":
@@ -110,12 +119,14 @@ if __name__ == "__main__":
     ap.add_argument("--fmt", default="16x9"); ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--stills", nargs="*", type=float); ap.add_argument("--clean", action="store_true")
     ap.add_argument("--worker", nargs=4); ap.add_argument("--finals-only", action="store_true")
+    ap.add_argument("--vcopy", action="store_true", help="finals: copy the picture stream as is (it is already the delivery encode)")
+    ap.add_argument("--acodec", default="aac", help="finals: aac or aac_at (AudioToolbox, cleaner on transients)"); ap.add_argument("--abitrate", default="320k")
     ap.add_argument("--step", type=int, default=300); ap.add_argument("--budget", type=float, help="seconds; stop launching chunks after this (for time-limited shells)")
     ap.add_argument("--no-finalize", action="store_true"); ap.add_argument("--concat-only", action="store_true")
     ap.add_argument("--skip-safe-check", action="store_true", help="9:16 only: render without a passing studio.safezone check")
     a = ap.parse_args()
     if a.worker: worker(a.song_dir, a.worker[0], int(a.worker[1]), int(a.worker[2]), a.worker[3])
     elif a.stills: stills(a.song_dir, a.fmt, a.stills, a.clean)
-    elif a.finals_only: finals(load_song(a.song_dir), a.fmt)
+    elif a.finals_only: finals(load_song(a.song_dir), a.fmt, a.vcopy, a.acodec, a.abitrate)
     elif a.concat_only: full(a.song_dir, a.fmt, a.jobs, a.step, finalize=False) if False else concat(a.song_dir, a.fmt, a.step)
     else: full(a.song_dir, a.fmt, a.jobs, a.step, a.budget, not a.no_finalize, a.skip_safe_check)

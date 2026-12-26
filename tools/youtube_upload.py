@@ -123,7 +123,7 @@ def check(song, kind, meta, problems):
     tags = meta["tags"] if kind == "long" else meta["yt_tags"]
     if not meta.get("file") or not os.path.exists(path): problems.append(f"missing file: {path}")
     if len(title) > 100: problems.append(f"title over 100 characters: {title}")
-    if len(desc) > 5000: problems.append(f"description over 5000 characters ({len(desc)}): {meta['file']}")
+    if len(desc.encode("utf-8")) > 5000: problems.append(f"description over 5000 bytes, the YouTube API limit ({len(desc.encode('utf-8'))} bytes, {len(desc)} chars; emoji count 4): {meta['file']}")
     if yt_tag_len(clean_tags(tags)) > 500: problems.append(f"tags over 500 characters: {meta['file']}")
     if "<" in desc or ">" in desc: problems.append(f"description contains < or > (YouTube rejects them): {meta['file']}")
     if kind == "long":
@@ -152,9 +152,29 @@ def do_upload(yt, path, title, desc, tags, publish_utc, synthetic=True, category
             print("    (this API version doesn't take the AI-disclosure flag — set 'Altered or synthetic content' in Studio)")
             body["status"].pop("containsSyntheticMedia", None); resp = send(body)
         else: raise
-    return resp["id"]
+    vid = resp["id"]
+    verify_privacy(yt, vid, privacy, publish_utc)
+    return vid
+
+def verify_privacy(yt, vid, want, publish_utc=None):
+    """Read the upload back and make sure YouTube holds the privacy we asked for. If it differs, set it again and re-check; if it still differs, stop loudly."""
+    import time
+    for attempt in range(3):
+        it = (yt.videos().list(part="status", id=vid).execute().get("items") or [None])[0]
+        got = it and it["status"].get("privacyStatus")
+        if got == want: print(f"    privacy checked: {got}"); return
+        print(f"    PRIVACY MISMATCH on {vid}: asked {want}, YouTube says {got} -> setting {want}")
+        st = {k: it["status"][k] for k in ("embeddable", "license", "publicStatsViewable", "containsSyntheticMedia", "selfDeclaredMadeForKids") if it and k in it["status"]}
+        st["privacyStatus"] = want
+        if publish_utc and want == "private": st["publishAt"] = publish_utc
+        yt.videos().update(part="status", body={"id": vid, "status": st}).execute(); time.sleep(2)
+    raise SystemExit(f"STOP: {vid} is still not {want} after 3 tries. Set it by hand in YouTube Studio before anything else.")
 
 def is_quota(e): return "quota" in str(e).lower()
+
+# A new full video goes in THIRD on the main (AI Doompop) playlist, right after the first two, for about a week, so
+# people who open the playlist meet the newest songs; then it is moved where it belongs.
+NEW_SONG_POSITION = 2   # 0-based: position 3
 
 def playlist_ok(yt, pid):
     if not pid: return False
@@ -213,11 +233,13 @@ def run_plan(plan_path, dry, yes):
                 from googleapiclient.http import MediaFileUpload
                 try: yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(th)).execute(); print("    thumbnail set")
                 except Exception as e: print("    thumbnail not set (the channel may need phone verification):", str(e)[:120])
-            if pl_ok and priv == "unlisted":   # a public playlist would show it to everyone; --publish-now adds it later
+            if pl_ok and (priv == "unlisted" or (priv == "private" and not pu)):   # unlisted, or a private upload with no
+                # publish time (published by hand later): a public playlist would show it (or a "Private video" row)
+                # to everyone; --publish-now adds it later
                 rec[meta["file"]]["playlist"] = False; save_rec(song, rec)
-                print("    kept out of the playlist while it's unlisted (--publish-now adds it)")
+                print(f"    kept out of the playlist while it's {priv} (--publish-now adds it)")
             elif pl_ok:
-                try: yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}}).execute(); print("    added to playlist")
+                try: yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": pid, "position": NEW_SONG_POSITION, "resourceId": {"kind": "youtube#video", "videoId": vid}}}).execute(); print(f"    added to playlist at position {NEW_SONG_POSITION + 1}")
                 except Exception as e: print("    not added to playlist:", str(e)[:120])
     if CFG.get("first_comment_on_upload", True):   # every upload gets its first comment straight away (studio.yaml can turn it off)
         print("\nFirst comments:"); seen = set()
@@ -331,7 +353,7 @@ def cmd_publish_now(args):
                 pid = CFG.get("playlist_id")
                 if pid and playlist_ok(yt, pid):
                     try:
-                        yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": it["id"]}}}).execute()
+                        yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": pid, "position": NEW_SONG_POSITION, "resourceId": {"kind": "youtube#video", "videoId": it["id"]}}}).execute()
                         rec[f]["playlist"] = True; print("    added to playlist")
                     except Exception as e: print("    not added to playlist:", str(e)[:120])
         save_rec(song, rec)

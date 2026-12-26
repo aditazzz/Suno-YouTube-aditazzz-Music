@@ -308,6 +308,52 @@ def brand_cover(picture, lines, sub=None, side="left", accent=None, tag=None, mo
     return im
 
 
+# ---------------------------------------------------------------- the neon stamp (credit as a sign)
+# A credit-only cover: the film's clean frame with the model credit as a neon sign instead of a headline + credit line
+# (the Run It and Rate Limited thumbnails).
+# Each line: (text, font file, size, letter tracking, y from the top of the box), all in px at scale 1.
+STAMP_LINES = [("CLAUDE", "JBMono-700.ttf", 62, 16, 34), ("FABLE 5.2", "Anton-Regular.ttf", 112, 10, 98)]
+STAMP_BOX = (600, 250)
+
+
+def neon_stamp(sc=1.0, lines=None, box=None):
+    """The sign's tubes as an 'L' mask on black, unrotated: a double rounded border with the lines centred in it."""
+    lines = STAMP_LINES if lines is None else lines; bw, bh = STAMP_BOX if box is None else box
+    w, h = int(bw * sc), int(bh * sc); pad = int(90 * sc); L = Image.new('L', (w + 2 * pad, h + 2 * pad), 0); d = ImageDraw.Draw(L)
+    t = max(6, int(9 * sc)); r = int(34 * sc)
+    d.rounded_rectangle((pad, pad, pad + w, pad + h), r, outline=255, width=t)
+    d.rounded_rectangle((pad + int(20 * sc), pad + int(20 * sc), pad + w - int(20 * sc), pad + h - int(20 * sc)), int(20 * sc), outline=255, width=max(3, int(4 * sc)))
+    def spaced(text, f, y, track):
+        ws = [d.textlength(c, font=f) for c in text]; tw = sum(ws) + track * (len(text) - 1); x = pad + (w - tw) / 2
+        for c, cw in zip(text, ws): d.text((x, y), c, font=f, fill=255); x += cw + track
+    for text, font, size, track, y in lines:
+        spaced(text, ImageFont.truetype(os.path.join(FONTS, font), int(size * sc)), pad + int(y * sc), int(track * sc))
+    return L
+
+
+def stamp_layer(size, cx, cy, angle=-7, sc=1.0, lines=None, box=None):
+    """The rotated sign mask placed with its centre at (cx, cy) on a canvas of `size`."""
+    L = neon_stamp(sc, lines, box).rotate(angle, resample=Image.BICUBIC, expand=True)
+    layer = Image.new('L', size, 0); layer.paste(L, (int(cx - L.width / 2), int(cy - L.height / 2)))
+    return layer
+
+
+def stamp_cover(picture, col, cx, cy, angle=-7, sc=1.0, lines=None, box=None):
+    """Light the neon sign onto `picture` (PIL RGB, any size): a pool of dark behind it, a soft-to-tight glow in `col`
+    (r, g, b) and a near-white tinted tube. Returns a new RGB image the picture's size."""
+    layer = stamp_layer(picture.size, cx, cy, angle, sc, lines, box)
+    a = np.asarray(picture.convert('RGB')).astype(np.float32) / 255; c = np.array(col, np.float32) / 255
+    dark = np.asarray(layer.filter(ImageFilter.GaussianBlur(60))).astype(np.float32)[..., None] / 255
+    a *= 1 - .45 * np.clip(dark * 2.2, 0, 1)                                    # a pool of dark behind the sign so it reads
+    for rad, k in ((38, .50), (15, .60), (5, .55)):                              # the glow: wide and soft to tight
+        g = np.asarray(layer.filter(ImageFilter.GaussianBlur(rad))).astype(np.float32)[..., None] / 255
+        a = 1 - (1 - a) * (1 - np.clip(g * k * 1.6, 0, 1) * c)                  # screen
+    core = np.asarray(layer.filter(ImageFilter.GaussianBlur(.5))).astype(np.float32)[..., None] / 255
+    hot = c * .22 + .78                                                         # the tube itself: near white, tinted
+    a = a * (1 - core) + hot * core
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+
+
 # ---------------------------------------------------------------- the pipeline's entry point
 def config_for(slug):
     """The song's entry in brand_covers.yaml, or {} (song.yaml then decides everything)."""

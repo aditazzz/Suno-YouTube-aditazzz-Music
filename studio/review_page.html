@@ -1,3 +1,7 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <title>__TITLE__</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,6 +23,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* the page's own display rules (the full-size view is a grid) must not un-hide a hidden element */
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 15px; line-height: 1.5; }
@@ -82,6 +87,12 @@ details.watch video { display: block; width: 100%; max-width: 100%; aspect-ratio
 .card.cur { border-top-color: var(--line-2); border-right-color: var(--line-2); border-bottom-color: var(--line-2); }
 .shot { position: relative; display: block; padding: 0; border: 0; background: #000; cursor: zoom-in; aspect-ratio: 16 / 9; max-width: 100%; }
 .shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* a tall image (a board, a long sheet) is shown at its own shape, full width, so its text can be read on the card;
+   the decision panel stays in view beside it while you scroll down the image */
+.card.tall { overflow: clip; }
+.shot.tall { aspect-ratio: auto; background: transparent; align-self: start; }
+.shot.tall img { height: auto; object-fit: fill; }
+.card.tall .side { position: sticky; top: calc(var(--head-h) + env(safe-area-inset-top, 0px) + 12px); align-self: start; max-height: calc(100dvh - var(--head-h) - env(safe-area-inset-top, 0px) - 24px); overflow-y: auto; }
 .side { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .row1 { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
 .id { font-family: var(--f-mono); font-size: 12.5px; color: var(--ink); letter-spacing: .03em; }
@@ -126,12 +137,16 @@ kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line-
 
 .lb { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.96); display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: calc(env(safe-area-inset-top, 0px) + 12px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 12px) max(12px, env(safe-area-inset-left, 0px)); gap: 10px; }
 .lb img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+/* a tall image full size: it scrolls, at a width its text reads at, with the buttons kept at the bottom of the screen */
+.lb.tall:not([hidden]) { display: block; overflow-y: auto; padding-bottom: 0; }
+.lb.tall img { display: block; width: min(100%, 1100px); height: auto; min-height: auto; margin: 0 auto 10px; object-fit: fill; }
+.lb.tall .lbbar { position: sticky; bottom: 0; background: rgba(0,0,0,.92); padding: 8px 0 calc(env(safe-area-inset-bottom, 0px) + 12px); }
 .lbbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .lbcap { flex: 1 1 240px; min-width: 0; font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
 .lbcap b { color: var(--ink); font-weight: 500; }
 .lbbtn { border: 1px solid var(--line-2); background: var(--panel); border-radius: 7px; padding: 7px 12px; cursor: pointer; font-size: 14px; }
 
-@media (max-width: 880px) { .card { grid-template-columns: minmax(0, 1fr); } .keys { display: none; } }
+@media (max-width: 880px) { .card { grid-template-columns: minmax(0, 1fr); } .keys { display: none; } .card.tall .side { position: static; max-height: none; overflow: visible; } }
 @media (max-width: 560px) { .bar-wrap { position: static; } .save { margin-left: 0; } .lyric { font-size: 19px; } }
 </style>
 
@@ -199,6 +214,8 @@ kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line-
   const ICON_OK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
   const ICON_CHG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11.5 2.5l2 2-8 8H3.5v-2z"/></svg>';
 
+  const isTall = (it) => !!(it.w && it.h && it.h > it.w * 0.9);   // w, h: the image's size, written by review.py
+
   // ---- head
   $('eyebrow').textContent = META.eyebrow || 'Review';
   $('h1').innerHTML = esc(META.heading || META.title) + (META.round ? ' <em>· round ' + META.round + '</em>' : '');
@@ -220,7 +237,8 @@ kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line-
   const list = $('list');
   ITEMS.forEach((it, i) => {
     const a = document.createElement('article');
-    a.className = 'card'; a.id = 'c-' + it.id; a.dataset.d = '';
+    const tall = isTall(it);
+    a.className = 'card' + (tall ? ' tall' : ''); a.id = 'c-' + it.id; a.dataset.d = '';
     const facts = [];
     if (it.changed) facts.push('<div class="what"><dt>What changed</dt><dd>' + esc(it.changed) + '</dd></div>');
     if (it.last) facts.push('<div class="last"><dt>Your last note</dt><dd>' + esc(it.last) + '</dd></div>');
@@ -228,8 +246,9 @@ kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line-
     if (it.text) facts.push('<div><dt>On screen</dt><dd class="ontext">' + esc(it.text) + '</dd></div>');
     if (it.notes) facts.push('<div><dt>Design notes</dt><dd>' + esc(it.notes) + '</dd></div>');
     if (it.compare) facts.push('<div class="cmp"><dt>' + esc(it.compare.head || 'Compare') + '</dt><dd><button class="cmpbtn" type="button" id="cmp-' + it.id + '" aria-label="See ' + esc(it.compare.label) + ' full size"><img src="' + esc(it.compare.img) + '" alt="' + esc(it.compare.label) + '" loading="lazy" width="320" height="180"></button><span>' + esc(it.compare.label) + '</span></dd></div>');
+    if (it.video) facts.push('<div class="mot"><dt>' + esc(it.video_head || 'Motion test') + '</dt><dd><video controls preload="none" playsinline muted loop poster="' + esc(it.video_poster || it.img) + '" src="' + esc(it.video) + '" style="display:block;width:100%;max-width:560px;aspect-ratio:16/9;background:#000;border-radius:10px"></video></dd></div>');
     a.innerHTML =
-      '<button class="shot" type="button" aria-label="See ' + esc(it.label || it.id) + ' full size"><img src="' + esc(it.img) + '" width="1280" height="720" loading="' + (i < 2 ? 'eager' : 'lazy') + '" decoding="async" alt="' + esc(it.title) + '"></button>' +
+      '<button class="shot' + (tall ? ' tall' : '') + '" type="button" aria-label="See '+ esc(it.label || it.id) + ' full size"><img src="' + esc(it.img) + '" width="' + (tall ? it.w : 1280) + '" height="' + (tall ? it.h : 720) + '" loading="' + (i < 2 ? 'eager' : 'lazy') + '" decoding="async" alt="' + esc(it.title) + '"></button>' +
       '<div class="side">' +
         '<div class="row1"><span class="id">' + esc(it.label || it.id) + '</span>' + (it.pos ? '<span class="pos">' + esc(it.pos) + '</span>' : '') + '<span class="status" id="st-' + it.id + '">To review</span></div>' +
         '<h3 class="title">' + esc(it.title) + '</h3>' +
@@ -414,6 +433,7 @@ kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line-
   let lbi = 0, lbc = false;
   function openLB(i, cmp = false) { lbi = i; lbc = cmp; showLB(); $('lb').hidden = false; $('lbclose').focus(); }
   function showLB() { const it = ITEMS[lbi]; const c = lbc && it.compare;
+    $('lb').classList.toggle('tall', !c && isTall(it)); $('lb').scrollTop = 0;
     $('lbimg').src = c ? it.compare.img : it.img; $('lbimg').alt = c ? it.compare.label : it.title;
     $('lbcap').innerHTML = '<b>' + esc(it.label || it.id) + '</b> · ' + (c ? esc(it.compare.head || 'Compare') + ': ' + esc(it.compare.label) : esc(it.pos || '') + ' · ' + esc(it.title)); }
   function navLB(d) { lbi = Math.max(0, Math.min(ITEMS.length - 1, lbi + d)); lbc = false; showLB(); }

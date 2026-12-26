@@ -1,5 +1,5 @@
 """Review pages: anything that needs the creator's approval (video frames, thumbnails, covers, designs, slides, copy options)
-goes on a page where they approve each item or marks it "Needs changes" with a note, round by round.
+goes on a page where they approve each item or mark it "Needs changes" with a note, round by round.
 
   # a film's frames, one per shot (shots from songs/<slug>/shots.yaml)
   python3 -m studio.review songs/<slug> frames --times                    # the frame times (render them as stills)
@@ -20,10 +20,11 @@ decisions land in the page's database, collection `round_N` (one document per it
 "changes" | "", note; and `_overall`: note, done). Each round is a fresh collection on the same page.
 
 ITEMS (items.yaml): heading, covers (what the batch is), video (optional preview), and
-  items: [{id, img (path), title, pos (position or timestamp), text (on-screen text / caption), notes (design notes)}]
+  items: [{id, img (path), title, pos (position or timestamp), text (on-screen text / caption), notes (design notes),
+           compare? {img, label, head} (a second image, shown small), video? (path of a short mp4 motion test for the card)}]
 SHOTS (shots.yaml): video, label, end, fps, covers, and
   shots: [{at, t?, title, lyric?, text?, notes, intent?}]
-CHANGES (changes.yaml): changed: {id: "what changed, one line"}, reopened: {id: "why it's back"}, top_notes: [..]
+CHANGES (changes.yaml): changed: {id: "what changed, one line"}, reopened: {id: "why it's back"}, top_notes: [..] (replace the spec's round-1 top notes; keep_spec_notes: true keeps them too)
 """
 import argparse, glob, hashlib, json, math, os, re, shutil, subprocess, sys
 
@@ -34,6 +35,7 @@ from studio import config
 HERE = os.path.dirname(os.path.abspath(__file__))
 FPS_DEFAULT = 30
 WIDTH = 1280
+FULL = 2880                      # item images (a still on a card) are kept up to this wide, so zooming in on a phone stays sharp
 
 
 def _tc(t):
@@ -156,16 +158,21 @@ def images_from_items(spec_path, items, imgdir, suffix):
     for it in items:
         src = it["img"] if os.path.isabs(it["img"]) else os.path.join(base, it["img"])
         im = Image.open(src).convert("RGB")
-        if im.width > WIDTH * 1.5:
-            im = im.resize((int(WIDTH * 1.5), round(im.height * WIDTH * 1.5 / im.width)), Image.LANCZOS)
+        if im.width > FULL:
+            im = im.resize((FULL, round(im.height * FULL / im.width)), Image.LANCZOS)
         dst = os.path.join(imgdir, f"{it['id']}{suffix}.jpg")
-        im.save(dst, quality=90, optimize=True, progressive=True)
+        im.save(dst, quality=92, optimize=True, progressive=True)
         it["src"] = dst
+        it["w"], it["h"] = im.size       # the page shows an image taller than wide at its own shape (review_page.html: isTall)
         if it.get("compare"):            # an image to compare it with (e.g. the current cut's shot), shown small on the card
             cs = it["compare"]["img"]; cs = cs if os.path.isabs(cs) else os.path.join(base, cs)
             ci = Image.open(cs).convert("RGB"); ci.thumbnail((WIDTH, WIDTH))
             cd = os.path.join(imgdir, f"{it['id']}{suffix}_cmp.jpg"); ci.save(cd, quality=86, optimize=True, progressive=True)
             it["compare"] = dict(it["compare"], src=cd)
+        if it.get("video"):              # a short motion test for this card (an H.264 mp4, copied as is), played on the card
+            vs = it["video"] if os.path.isabs(it["video"]) else os.path.join(base, it["video"])
+            vd = os.path.join(imgdir, f"{it['id']}{suffix}.mp4"); shutil.copyfile(vs, vd)
+            it["video_src"] = vd
 
 
 # ---------------------------------------------------------------- the page
@@ -173,6 +180,10 @@ def write_page(out, meta, shown, carried):
     rel = lambda p: os.path.relpath(p, out)
     items = [{k: v for k, v in it.items() if k not in ("src",)} | {"img": rel(it["src"])} for it in shown]
     for it in items:
+        if it.get("video_src"):
+            it["video"] = rel(it.pop("video_src"))
+        else:
+            it.pop("video", None)
         if it.get("compare") and it["compare"].get("src"):
             it["compare"] = {k: v for k, v in it["compare"].items() if k != "src"} | {"img": rel(it["compare"]["src"])}
     car = [{"id": c["id"], "label": c.get("label", c["id"]), "title": c.get("title", ""), "img": rel(c["src"])} for c in carried]
@@ -182,7 +193,7 @@ def write_page(out, meta, shown, carried):
     page = (page.replace("__TITLE__", meta["title"].replace("<", "&lt;"))
                 .replace("__META_JSON__", js(meta)).replace("__ITEMS_JSON__", js(items)))
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
-    files = sorted({it["img"] for it in items} | {it["compare"]["img"] for it in items if it.get("compare")} | {c["img"] for c in car} | ({meta["video"]} if meta.get("video") else set()))
+    files = sorted({it["img"] for it in items} | {it["compare"]["img"] for it in items if it.get("compare")} | {c["img"] for c in car} | {it["video"] for it in items if it.get("video")} | ({meta["video"]} if meta.get("video") else set()))
     json.dump(files, open(os.path.join(out, "publish_files.json"), "w"), indent=0)
     return files
 
@@ -196,6 +207,11 @@ def save_state(out, st):
     json.dump(st, open(os.path.join(out, "state.json"), "w"), indent=1, ensure_ascii=False)
 
 
+def _notes(lst):
+    """Top notes may be written as plain strings or as {text:/html:/kind:} entries; the page reads n.text / n.html."""
+    return [n if isinstance(n, dict) else {"text": str(n)} for n in (lst or [])]
+
+
 def base_meta(song, spec, batch, rnd, n_items):
     heading = spec.get("heading") or spec.get("video") or song["title"]
     return {
@@ -203,7 +219,7 @@ def base_meta(song, spec, batch, rnd, n_items):
         "heading": heading, "round": rnd, "collection": f"round_{rnd}",
         "eyebrow": f"{song['title']} · {batch} · {n_items} items" + (f" · {spec['label']}" if spec.get("label") else ""),
         "covers": spec.get("covers", ""), "key": f"{song['slug']}:{batch}",
-        "video": spec.get("preview"), "video_note": spec.get("preview_note", ""), "video_open": bool(spec.get("preview_open")), "top_notes": spec.get("top_notes", []),
+        "video": spec.get("preview"), "video_note": spec.get("preview_note", ""), "video_open": bool(spec.get("preview_open")), "top_notes": _notes(spec.get("top_notes")),
     }
 
 
@@ -344,12 +360,20 @@ def main():
             carried.append(it)
     st.update(round=rnd, shown=[it["id"] for it in shown])
     meta = base_meta(song, spec, a.batch, rnd, len(items))
-    notes = list(ch.get("top_notes") or [])
+    notes = _notes(ch.get("top_notes"))
     if carried:
         notes.insert(0, {"kind": "ok", "text": f"{len(carried)} items you approved haven't changed and stay approved (listed under the tally)."})
     if reopened:
         notes.insert(1, {"kind": "chg", "text": f"{len(reopened)} approved items are back up because a change affects them; each card says why."})
-    meta["top_notes"] = notes + meta["top_notes"]
+    # Round 2+: the batch spec's top notes were written for round 1 and go stale. changes.yaml top_notes REPLACE them; set
+    # keep_spec_notes: true in changes.yaml to show the spec's notes as well.
+    if ch.get("top_notes") and not ch.get("keep_spec_notes"):
+        meta["top_notes"] = notes
+    else:
+        if not ch.get("top_notes"):
+            print("warning: changes.yaml has no top_notes; the round-1 top notes from the batch spec are shown again. "
+                  "Write this round's top_notes in changes.yaml so none of them go stale.")
+        meta["top_notes"] = notes + meta["top_notes"]
     files = write_page(out, meta, shown, carried)
     save_state(out, st)
     print(f"round {rnd}: {len(shown)} to review, {len(carried)} carried as approved -> {out}/index.html ({len(files)} files)")

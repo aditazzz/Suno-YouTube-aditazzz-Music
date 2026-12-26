@@ -16,9 +16,10 @@ def fill_links(text, links):
     {FULL_VIDEO_URL} is left for tools/youtube_upload.py, which knows the full video's URL once it is uploaded."""
     return re.sub(r"\{(\w+)\|([^}]*)\}", lambda m: (links or {}).get(m.group(1)) or m.group(2), text or "")
 
-def lyrics_block(song_dir):
+def lyrics_block(song_dir, name="lyrics.txt"):
+    """name: song.yaml `lyrics_file` when the description needs a clean copy (e.g. production notes in lyrics.txt headers)."""
     out, prev_blank = [], True
-    for l in open(os.path.join(song_dir, "lyrics.txt")):
+    for l in open(os.path.join(song_dir, name)):
         l = l.rstrip()
         if l.startswith("#"):
             if not prev_blank: out.append(""); prev_blank = True
@@ -113,15 +114,19 @@ def build(song_dir):
             + made_with + numbers
             + ((yt.get("pause_line") or "⏸ Pause anywhere: the screens are full of hidden jokes.") + "\n\n" if yt.get("hidden_jokes", claude_made) else "")
             + "CHAPTERS\n" + "\n".join(f"{mmss(t)} {lab}" for t, lab in chs) + "\n\n"
-            + "LYRICS\n" + lyrics_block(song_dir) + "\n\n" + tags3)
+            + "LYRICS\n" + lyrics_block(song_dir, song.get("lyrics_file", "lyrics.txt")) + "\n\n" + tags3)
     if dp: desc = doompop_desc(desc, long_title)
     if code_line and len(desc) > 5000: desc = desc.replace(code_line, "", 1)   # YouTube's limit: drop the code line rather than the lyrics
     tags = list(dict.fromkeys([*(DOOMPOP_TAGS if dp else []), *yt.get("tags", []), model.lower(), "claude ai", artist]))
     ytlen = lambda ts: sum(len(t) + (2 if " " in t else 0) for t in ts) + max(0, len(ts) - 1)   # YouTube quotes tags with spaces
     while ytlen(tags) > 480: tags.pop(-4)
-    pkg = {"title": T, "long": {"file": f"{T} - YouTube 16x9.mp4", "title": long_title, "description": desc, "tags": tags,
-                                 "thumbnail": f"{T} - YouTube thumbnail.jpg", "pinned_comment": pinned,
+    # youtube.file / youtube.thumbnail: the upload file and thumbnail in the output folder when they aren't the defaults
+    # (e.g. "<Title> - YouTube 16x9 (with end card).mp4", the studio end card appended for YouTube only)
+    pkg = {"title": T, "long": {"file": yt.get("file") or f"{T} - YouTube 16x9.mp4", "title": long_title, "description": desc, "tags": tags,
+                                 "thumbnail": yt.get("thumbnail") or f"{T} - YouTube thumbnail.jpg", "pinned_comment": pinned,
                                  "synthetic": bool(song.get("ai_music", True)), "category": 10}, "shorts": [], "reels": []}
+    if yt.get("community_post"):   # optional: the YouTube Posts-tab post that goes out with the full video
+        pkg["long"]["community_post"] = fill_links(yt["community_post"].strip(), links).replace("{SUB_URL}", sub_url)
     short_tags = " ".join("#" + h for h in (yt.get("short_hashtags") or yt.get("hashtags", []))[:5])
     ig_credit = yt.get("credit_short") or "Every frame of this video is code I made with Claude."
     ig_tail = lambda cap: (f"{cap}\n\n{ig_credit} Full video on YouTube, link in bio 🎵 {artist}"
@@ -136,7 +141,12 @@ def build(song_dir):
         else:
             d = (f"{hook} {yt.get('credit_short') or 'Every frame is code I made with ' + model + '.'}\n\nFull music video: \"{full_name}\" {{FULL_VIDEO_URL}}"
                  f"\n💬 {yt.get('question', '')} 👇\n🔔 Subscribe so you don't miss the next one: {sub_url}\n\n{short_tags}")
+        if intro and not d.startswith(intro.split("\n")[0]):   # the site + repo line is the FIRST line of every description, Shorts too
+            d = intro + "\n\n" + d
         yt_title = cp.get("yt_title", f"{T} — {c['label']}"); yt_tags = cp.get("yt_tags") or tags
+        if yt.get("short_tags_extra"):   # song.yaml youtube.short_tags_extra: tags for Shorts only, placed right after the first tag
+            yt_tags = list(dict.fromkeys([*yt_tags[:1], *yt["short_tags_extra"], *yt_tags[1:]]))
+            while ytlen(yt_tags) > 480: yt_tags.pop(-4)
         if dp: yt_title = doompop_title(yt_title); d = doompop_desc(d, yt_title); yt_tags = doompop_tags(yt_tags)
         entry = {"file": c.get("file"), "kind": c["kind"], "label": c["label"], "start": c["start"], "end": c["end"],
                  "yt_title": yt_title, "yt_description": d,
@@ -161,6 +171,7 @@ def write_md(song, pkg):
         "**Title**\n", block(L["title"]), "**Description**\n", block(L["description"]),
         f"**Tags** ({len(', '.join(L['tags']))} characters)\n", block(", ".join(L["tags"])),
         "**Pinned comment**\n", block(L["pinned_comment"])]
+    if L.get("community_post"): out += ["**YouTube Posts tab (attach the full video)**\n", block(L["community_post"])]
     for kind, items in (("YouTube / Instagram — Shorts", pkg["shorts"]), ("YouTube / Instagram — Reels", pkg["reels"])):
         for c in items:
             out += [f"## {c['file'] or c['label']}\n", f"From {mmss(c['start'])} to {mmss(c['end'])} of the song.\n",
