@@ -243,5 +243,20 @@
   "id": "_OOzrkSQM3M",
   "date": "2026-12-20T10:48:46-08:00",
   "secs": 246
+ },
+ "goal-drift": {
+  "id": "RVl9LNceSa0",
+  "date": "2026-12-25T15:33:09-08:00",
+  "secs": 261
+ },
+ "i-have-a-blocker-inside-the-call": {
+  "id": "sYD8H8wAFGA",
+  "date": "2026-11-11T15:31:18Z",
+  "secs": 184
+ },
+ "under-the-sycamore-lyric-video": {
+  "id": "JLg9J6_NQxM",
+  "date": "2026-10-06T01:13:22Z",
+  "secs": 234
  }
 }

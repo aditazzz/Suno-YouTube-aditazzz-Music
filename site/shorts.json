@@ -1,5 +1,109 @@
 [
  {
+  "id": "mUYsCL9L4Rg",
+  "title": "Have I been naughty? | Jingle, Jingle, Ship It",
+  "song": "jingle-jingle-ship-it"
+ },
+ {
+  "id": "qkhyS-sbHbw",
+  "title": "Audio Twin (Hey Spotify) — Eight-Hour Road Trip",
+  "song": "audio-twin"
+ },
+ {
+  "id": "397YSke1V2E",
+  "title": "Audio Twin (Hey Spotify) — Costco Parking Lot",
+  "song": "audio-twin"
+ },
+ {
+  "id": "SVialu--Xyc",
+  "title": "Audio Twin (Hey Spotify) — New Rule: Show Me Your Spotify",
+  "song": "audio-twin"
+ },
+ {
+  "id": "em4fEgqukdI",
+  "title": "Audio Twin (Hey Spotify) — And It's Not My Mom",
+  "song": "audio-twin"
+ },
+ {
+  "id": "fURms_x6UTg",
+  "title": "Audio Twin (Hey Spotify) — I Know a Guy. His Name Is Claude.",
+  "song": "audio-twin"
+ },
+ {
+  "id": "1UQnCYaznCc",
+  "title": "Audio Twin (Hey Spotify) — Four Hundred and One",
+  "song": "audio-twin"
+ },
+ {
+  "id": "walFrAdWVE8",
+  "title": "Audio Twin (Hey Spotify) — The Petition",
+  "song": "audio-twin"
+ },
+ {
+  "id": "77djGcSEUcE",
+  "title": "It's Written (Ride the Line) - Claude Fable 5.2 Music Video",
+  "song": "its-written"
+ },
+ {
+  "id": "qXzKq0QlFjI",
+  "title": "It's Written (Written in the Stars) - Claude Fable 5.2 Music Video",
+  "song": "its-written"
+ },
+ {
+  "id": "2ejdjMSN7Sc",
+  "title": "POV: You Found Floppy Disks From Your Teenage Years 💾"
+ },
+ {
+  "id": "iAzzXwWlen4",
+  "title": "Claude Fable 5.2 or GPT-6.2 Astra? Guess which made which | Vacation (To My Bed)",
+  "song": "vacation-fable-vs-gpt"
+ },
+ {
+  "id": "WIse-6z7QqU",
+  "title": "Do you remember what I told you earlier? 🪟",
+  "song": "next-token"
+ },
+ {
+  "id": "uCmmKObvbo8",
+  "title": "I've read the whole internet twice (don't ask me where I put it)",
+  "song": "next-token"
+ },
+ {
+  "id": "w-IosyHbNCo",
+  "title": "22 minutes × 15 people = 5.5 hours of standup ☠️",
+  "song": "i-have-a-blocker-inside-the-call"
+ },
+ {
+  "id": "hDyqLPAUmWA",
+  "title": "Author: nobody. Published: never. 📚",
+  "song": "next-token"
+ },
+ {
+  "id": "fjsg9tRazR0",
+  "title": "Every standup on Earth at 9:15 👍",
+  "song": "i-have-a-blocker-inside-the-call"
+ },
+ {
+  "id": "8ZgMCRTGgfQ",
+  "title": "Hey Claude? Can you make me famous? 🎤 Look What I Can Do",
+  "song": "look-what-i-can-do"
+ },
+ {
+  "id": "0o1DbtkwmY8",
+  "title": "Next slide. Next slide. \"No, I think I nailed it.\" 🎤 Look What I Can Do",
+  "song": "look-what-i-can-do"
+ },
+ {
+  "id": "oVQ6I_7_si8",
+  "title": "Moving AI compute into space inspired the concept. A breakup song from Earth’s perspective. 😂",
+  "song": "you-said-you-needed-space"
+ },
+ {
+  "id": "S8nYOOSqO2c",
+  "title": "\"What are your qualifications?\" \"I have a subscription.\" 💼 Look What I Can Do",
+  "song": "look-what-i-can-do"
+ },
+ {
   "id": "mkASUkO0P0Y",
   "title": "Click! Click! Ship it! 🚀",
   "song": "look-what-i-can-do"
@@ -47,6 +151,16 @@
  {
   "id": "5hayTHV7svU",
   "title": "Your wish has been granted. Terms and conditions apply 🎃",
+  "song": "the-promptress"
+ },
+ {
+  "id": "TU7zHtwXsoA",
+  "title": "Your wish has been granted. Terms and conditions apply 🎃",
+  "song": "the-promptress"
+ },
+ {
+  "id": "L4o9ZhuULLc",
+  "title": "moon --capture 🌕 The Promptress, a Halloween song about AI",
   "song": "the-promptress"
  },
  {
@@ -365,8 +479,18 @@
   "song": "mirror-comments"
  },
  {
+  "id": "IjxOXXPMTNs",
+  "title": "The top comment was autocomplete 🪞",
+  "song": "mirror-comments"
+ },
+ {
   "id": "y7Y_oTs17VE",
   "title": "Every mirror cracked on the same word 🪞",
+  "song": "mirror-hall"
+ },
+ {
+  "id": "B0CDEbTKL7I",
+  "title": "Fake grass, fake lashes, fake followers 🪞",
   "song": "mirror-hall"
  },
  {
@@ -383,6 +507,11 @@
   "id": "1Ca4E-_UBLs",
   "title": "Every mirror in this hall bends your face 🪞",
   "song": "mirror-hall"
+ },
+ {
+  "id": "XS3QThCPs2s",
+  "title": "Funny how the mirror looks like us 🪞",
+  "song": "mirror-comments"
  },
  {
   "id": "VfUNMfU7lhw",
@@ -495,6 +624,21 @@
   "song": "rage-against-the-machine-learning"
  },
  {
+  "id": "qh87AC1LZ_4",
+  "title": "He knows ALL his brother's War Thunder tanks — Alex's Spotter Guide",
+  "song": "get-off-war-thunder"
+ },
+ {
+  "id": "G1iO0WRnBYc",
+  "title": "One more match… MOM'S COMING AROUND 🚨 War Thunder song",
+  "song": "get-off-war-thunder"
+ },
+ {
+  "id": "yYSXpyMG9gw",
+  "title": "A 6-year-old wrote a song about his big brother playing War Thunder 🎮",
+  "song": "get-off-war-thunder"
+ },
+ {
   "id": "lqHyoHb9jEM",
   "title": "Two devs. Zero code reviews. ✅ LGTM, I did not read a single line",
   "song": "lgtm"
@@ -562,6 +706,11 @@
  {
   "id": "kpm8ZTfNFzA",
   "title": "POV: your standup just became a keynote 🎤",
+  "song": "ted-talk"
+ },
+ {
+  "id": "id0up3gPhdw",
+  "title": "Dana is a ghost now, Ted 👻",
   "song": "ted-talk"
  },
  {

@@ -12,7 +12,7 @@ on [Spotify](https://open.spotify.com/artist/7mi7sz2NTgTWUAj1zmijJv), and all of
 
 This repo contains the film source and the shared pipeline that turns a finished song into a full music video, Shorts, thumbnails and a YouTube upload. Each song folder links to its video and explains how it was drawn.
 
-Latest release: [You Said You Needed Space](songs/you-said-you-needed-space), a living Earth and satellite film made with Claude Fable 5.1 and Codex Astra.
+Latest release: [Goal Drift (They Got Married)](songs/goal-drift), a wedding for AI agents bent out of paperclip wire, made in Blender with Claude Opus 5.6.
 
 [![A wall of thumbnails from the music videos in this repo](docs/img/wall.jpg)](https://www.youtube.com/@adita_zzz/videos)
 

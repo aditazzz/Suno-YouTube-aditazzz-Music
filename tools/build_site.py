@@ -396,7 +396,7 @@ def main(out):
         IMG_SIZES[img] = Image.open(os.path.join(d, "thumbnail.jpg")).size
         watch = f"https://www.youtube.com/watch?v={s['id']}"
         story = re.sub(r"\*+|`|\[([^\]]+)\]\([^)]+\)", r"\1", s["story"])   # plain text for meta tags
-        long_desc = story or f"{s['title']}, a music video by aditazzz animated in code with {s['model']}."
+        long_desc = story or f"{s['title']}, a music video by aditazzz" + ("." if s['model'] == 'none' else f" animated in code with {s['model']}.")
         # leading with the title and artist keeps every description unique (alternate versions share a story)
         desc = clip(f"{s['title']} by aditazzz. {long_desc}" if story else long_desc)
         title = song_title(s["title"])
@@ -453,7 +453,7 @@ def main(out):
       <img src="thumbnail.jpg" alt="{esc(s['title'])}: music video thumbnail" width="960" height="540">
       <span class="play" aria-hidden="true"></span>
     </button>
-    <p class="under"><a href="{watch}">Watch on YouTube</a> · {mmss(s['secs'])} · made with {esc(s['model'])} · <a class="subscribe" href="{SUB}">Subscribe to @adita_zzz</a></p>
+    <p class="under"><a href="{watch}">Watch on YouTube</a> · {mmss(s['secs'])}{'' if s['model'] == 'none' else ' · made with ' + esc(s['model'])} · <a class="subscribe" href="{SUB}">Subscribe to @adita_zzz</a></p>
   </div>
 
 {code_panel}
